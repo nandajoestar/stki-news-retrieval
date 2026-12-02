@@ -21,8 +21,10 @@ stki-final-project/
 │   └── static/style.css
 ├── tests/test_search.py                     # Uji otomatis (pytest)
 ├── notebooks/
-│   └── 01_eda.ipynb                         # Exploratory Data Analysis lengkap (17 bagian)
+│   ├── 01_eda.ipynb                         # Tahap 1: Exploratory Data Analysis lengkap (17 bagian)
+│   └── 02_preprocessing.ipynb               # Tahap 2: peragaan, uji, dan analisis preprocessing
 ├── docs/arsitektur.md                       # Penjelasan alur & rumus
+├── weekly_log.md                            # Catatan progres per tahap
 ├── requirements.txt
 └── README.md
 ```
@@ -38,8 +40,9 @@ venv\Scripts\activate          # Windows
 # 2. Pasang dependensi
 pip install -r requirements.txt
 
-# 3. (Opsional) Eksplorasi data
+# 3. (Opsional) Eksplorasi data dan peragaan preprocessing
 jupyter notebook notebooks/01_eda.ipynb
+jupyter notebook notebooks/02_preprocessing.ipynb
 
 # 4. Bangun indeks. Proses pertama lambat karena stemming Sastrawi,
 #    hasil stemming di-cache sehingga build berikutnya cepat.
@@ -60,6 +63,21 @@ Semua perintah dijalankan dari **root proyek**.
 2. **Pembobotan TF-IDF**: `TF = 1 + log10(f)`, `IDF = log10(N/df) + 1`, vektor dokumen dinormalisasi L2. Judul dihitung dua kali agar lebih berpengaruh.
 3. **Pencarian**: query diproses dengan pipeline yang sama, lalu skor cosine dihitung lewat inverted index dan diurutkan.
 4. **Tampilan**: 10 hasil teratas dengan skor, cuplikan, dan tag; tersedia juga endpoint JSON `/api/search?q=...`.
+
+## Progres Pengerjaan
+
+Catatan progres tiap tahap (tanggal, rincian pekerjaan, temuan, dan keterbatasan) ada di [`weekly_log.md`](weekly_log.md).
+
+| Tahap | Kegiatan | Status |
+|-------|----------|--------|
+| 1 | Inisiasi proyek, dataset, dan EDA | Selesai |
+| 2 | Modul preprocessing teks (Sastrawi) | Selesai |
+| 3 | 30 query uji dan kunci relevansi | Berikutnya |
+| 4 | TF-IDF, cosine similarity, dan ranking | Belum |
+| 5 | Eksperimen | Belum |
+| 6 | Analisis kegagalan dan ekspor indeks/model | Belum |
+| 7 | Aplikasi web Flask dan finalisasi repositori | Belum |
+| 8 | Laporan akhir dan demo | Belum |
 
 ## Catatan Dataset
 
