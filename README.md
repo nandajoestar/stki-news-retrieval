@@ -14,17 +14,18 @@ stki-final-project/
 │   ├── config.py                            # Path & parameter
 │   ├── preprocessing.py                     # Cleaning, case folding, tokenizing, stopword, stemming
 │   ├── tfidf.py                             # TF, IDF, vektor ternormalisasi, inverted index, cosine
-│   ├── search_engine.py                     # Build/load indeks, ranking, snippet
+│   ├── search_engine.py                     # Build/load indeks, ranking, peringkat, penjelasan skor, snippet
 │   ├── build_index.py                       # Skrip membangun indeks
 │   └── check_queries.py                     # Pemeriksa otomatis query uji
 ├── app/                                     # Aplikasi web Flask
 │   ├── app.py                               # Routing (/, /search, /document/<id>, /api/search)
 │   ├── templates/                           # base, index, results, document
 │   └── static/style.css
-├── tests/                                   # Uji otomatis (pytest): test_search.py, test_queries.py
+├── tests/                                   # Uji otomatis (pytest): test_search.py, test_tfidf.py, test_queries.py
 ├── notebooks/
 │   ├── 01_eda.ipynb                         # Tahap 1: Exploratory Data Analysis lengkap (17 bagian)
-│   └── 02_preprocessing.ipynb               # Tahap 2: peragaan, uji, dan analisis preprocessing
+│   ├── 02_preprocessing.ipynb               # Tahap 2: peragaan, uji, dan analisis preprocessing
+│   └── 03_tfidf_cosine.ipynb                # Tahap 4: verifikasi TF-IDF, cosine, dan ranking
 ├── docs/
 │   ├── arsitektur.md                        # Penjelasan alur & rumus
 │   └── query_uji.md                         # Rancangan 40 query uji
@@ -47,6 +48,7 @@ pip install -r requirements.txt
 # 3. (Opsional) Eksplorasi data dan peragaan preprocessing
 jupyter notebook notebooks/01_eda.ipynb
 jupyter notebook notebooks/02_preprocessing.ipynb
+jupyter notebook notebooks/03_tfidf_cosine.ipynb
 
 # 4. Bangun indeks. Proses pertama lambat karena stemming Sastrawi,
 #    hasil stemming di-cache sehingga build berikutnya cepat.
@@ -77,8 +79,8 @@ Catatan progres tiap tahap (tanggal, rincian pekerjaan, temuan, dan keterbatasan
 | 1 | Inisiasi proyek, dataset, dan EDA | Selesai |
 | 2 | Modul preprocessing teks (Sastrawi) | Selesai |
 | 3 | 40 query uji dan kunci relevansi | Selesai |
-| 4 | TF-IDF, cosine similarity, dan ranking | Berikutnya |
-| 5 | Eksperimen | Belum |
+| 4 | TF-IDF, cosine similarity, dan ranking | Selesai |
+| 5 | Eksperimen | Berikutnya |
 | 6 | Analisis kegagalan dan ekspor indeks/model | Belum |
 | 7 | Aplikasi web Flask dan finalisasi repositori | Belum |
 | 8 | Laporan akhir dan demo | Belum |

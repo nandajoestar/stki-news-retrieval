@@ -118,3 +118,35 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 - Kunci relevansi nama diri bersifat leksikal (kata muncul di isi artikel), bukan penilaian makna. Kunci topik sudah diperiksa manual untuk artikel yang memuat kata kunci, tetapi artikel relevan yang tidak memuat kata kunci hanya ditinjau lewat daftar sinonim sehingga recall kunci topik mungkin sedikit di bawah sempurna.
 - Satu orang menilai relevansi, sehingga belum ada ukuran kesepakatan antar penilai.
 - Panjang query berbeda antar jenis (peristiwa berupa kalimat, nama diri hanya satu kata), dan efek jenis query tidak dapat dipisahkan dari efek panjangnya.
+
+---
+
+## Tahap 4: TF-IDF, Cosine Similarity, dan Fungsi Ranking
+
+**Tanggal:** [5 Des]  
+**Target:** Memverifikasi implementasi TF-IDF dan cosine similarity secara independen, melengkapi fungsi ranking untuk evaluasi, dan mendokumentasikannya.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Peninjauan kode.** `src/tfidf.py` dan `src/search_engine.py` ditinjau terhadap rumus: TF = 1 + log10(f), IDF = log10(N/df) + 1, normalisasi L2, dan cosine lewat inverted index.
+2. **Perbaikan dan penambahan di `search_engine.py`.** Urutan skor seri sebelumnya ditentukan urutan penyisipan, kini deterministik (ID naik) lewat `ranking_penuh`. Ditambahkan `peringkat` (pesimistis untuk skor seri, dibutuhkan metrik evaluasi di Tahap 5), `jelaskan` (kontribusi tiap term pada skor cosine, dipetakan ke kata asli di artikel), dan perlindungan untuk `top_k` nol atau negatif.
+3. **Pengujian otomatis.** `tests/test_tfidf.py` (7 uji: rumus IDF, kesamaan inverted index dengan matriks padat, urutan seri, peringkat pesimistis, penjelasan skor, kasus tepi) dan `tests/conftest.py` yang mencegah tes menulis ke cache stemming asli. Total 13 uji lulus.
+4. **Notebook dokumentasi.** `notebooks/03_tfidf_cosine.ipynb` berisi hitung manual pada korpus mini, statistik model, verifikasi independen, fungsi ranking, penjelasan skor, kasus tepi, kinerja, dan keterbatasan. Notebook ini tidak membaca `data/queries.csv`.
+
+### Temuan Penting
+
+- Matriks dokumen-term berukuran 500 × 9.784 dengan 59.275 entri non-nol (kepadatan 1,21%), rata-rata 118,5 term unik per artikel, dan nilai IDF 1,369 sampai 3,699.
+- Verifikasi independen lulus: norma L2 seluruh vektor = 1, IDF cocok dengan rumus, 500 vektor dokumen sama dengan hitung ulang numpy (selisih 8,3e-17), dan skor cosine inverted index sama dengan perkalian matriks (1,1e-16) maupun `cosine_similarity` scikit-learn (2,8e-16) pada 100 query.
+- Setiap artikel yang dipakai utuh sebagai query menemukan dirinya di peringkat 1 dengan skor 1 (500 dari 500). Lewat judul saja 494 dari 500; keenam kegagalan semuanya adalah pasangan berita yang membahas peristiwa atau isu yang sama.
+- Pencarian rata-rata 0,20 ms per query (persentil 95 sebesar 0,31 ms) dan indeks dibangun 0,48 detik dengan cache stemming. Tidak ada skor seri di batas top-10 pada 250 query uji kinerja.
+- Query kosong, simbol, angka, stopword, atau seluruhnya di luar korpus menghasilkan hasil kosong, dan kata di luar korpus pada query campuran diabaikan.
+- Mesin mencocokkan kata, bukan makna: *polisi* dan *kepolisian* menghasilkan top-10 yang sama (10 dari 10, berkat stemming), tetapi sinonim *tewas* dan *meninggal* hanya beririsan 1. Query *penipuan online* membawa artikel judi online karena kata *online* menyumbang skor terbesar.
+
+### Catatan dan Keterbatasan
+
+- Query uji (`data/queries.csv`) tidak dibaca maupun dijalankan pada tahap ini; baru dijalankan pertama kali di Tahap 5.
+- Pengujian memakai korpus mini, kalimat contoh, dan artikel itu sendiri sebagai query. Hasilnya membuktikan implementasi benar secara matematis, tetapi belum mengukur kualitas relevansi pencarian.
+- Skor pada query kalimat bebas rendah (sekitar 0,1 sampai 0,2) karena hanya sebagian kecil kata yang sama dengan artikel.
+- Pembobotan judul dua kali dan bentuk TF log masih keputusan awal; keduanya diuji lewat ablation di Tahap 5.
+
