@@ -60,13 +60,41 @@ class SearchEngine:
         return engine
 
     # ---------- pencarian ----------
-    def search(self, query: str, top_k: int = TOP_K) -> list:
-        tokens = preprocess(query)
-        qvec = self.model.transform_query(tokens)
+    def ranking_penuh(self, query: str) -> list:
+        """Semua dokumen berskor > 0 sebagai [(doc_id, skor), ...], urut skor menurun.
+        Jika skor sama, urut ID naik sehingga hasilnya selalu deterministik."""
+        qvec = self.model.transform_query(preprocess(query))
         if not qvec:
             return []
         scores = self.model.cosine_scores(qvec)
-        ranked = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:top_k]
+        return sorted(scores.items(), key=lambda x: (-x[1], x[0]))
+
+    def peringkat(self, query: str, doc_id: int):
+        """Peringkat dokumen (1 = teratas) di antara dokumen berskor > 0.
+        Dokumen yang berskor sama dihitung sama buruknya (pesimistis) agar hasil
+        tidak bergantung pada urutan baris dataset. None bila dokumen tidak ditemukan."""
+        skor = dict(self.ranking_penuh(query))
+        if doc_id not in skor:
+            return None
+        return sum(1 for v in skor.values() if v >= skor[doc_id])
+
+    def jelaskan(self, query: str, doc_id: int, top: int = None) -> list:
+        """Rincian skor cosine: kontribusi tiap term = bobot query x bobot dokumen.
+        Jumlah semua kontribusi sama dengan skor cosine. `kata_asli` memetakan
+        term hasil stemming kembali ke kata yang tertulis di artikel."""
+        qvec = self.model.transform_query(preprocess(query))
+        dvec = self.model.doc_vectors[doc_id]
+        komponen = sorted(((t, qw * dvec[t]) for t, qw in qvec.items() if t in dvec),
+                          key=lambda x: -x[1])
+        doc = self.documents[doc_id]
+        asal = {}
+        for w in base_tokens(f"{doc['judul']} {doc['isi']}"):
+            asal.setdefault(stem_tokens([w])[0], set()).add(w)
+        hasil = [{"term": t, "kontribusi": k, "kata_asli": sorted(asal.get(t, []))} for t, k in komponen]
+        return hasil[:top] if top else hasil
+
+    def search(self, query: str, top_k: int = TOP_K) -> list:
+        ranked = self.ranking_penuh(query)[:max(0, top_k)]
         results = []
         for doc_id, score in ranked:
             doc = dict(self.documents[doc_id])
