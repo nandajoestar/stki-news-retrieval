@@ -8,22 +8,26 @@ Proyek Tugas Akhir mata kuliah **Sistem Temu Kembali Informasi (STKI)**. Aplikas
 stki-final-project/
 ├── data/
 │   ├── processed/indonesia_news_clean.csv   # Dataset berita (500 artikel: Kompas, Tempo, Detik)
+│   ├── queries.csv                          # 40 query uji + kunci relevansi (Tahap 3)
 │   └── index/                               # Indeks & cache stemming (dibuat otomatis, tidak di-commit)
 ├── src/                                     # Inti algoritma STKI
 │   ├── config.py                            # Path & parameter
 │   ├── preprocessing.py                     # Cleaning, case folding, tokenizing, stopword, stemming
 │   ├── tfidf.py                             # TF, IDF, vektor ternormalisasi, inverted index, cosine
 │   ├── search_engine.py                     # Build/load indeks, ranking, snippet
-│   └── build_index.py                       # Skrip membangun indeks
+│   ├── build_index.py                       # Skrip membangun indeks
+│   └── check_queries.py                     # Pemeriksa otomatis query uji
 ├── app/                                     # Aplikasi web Flask
 │   ├── app.py                               # Routing (/, /search, /document/<id>, /api/search)
 │   ├── templates/                           # base, index, results, document
 │   └── static/style.css
-├── tests/test_search.py                     # Uji otomatis (pytest)
+├── tests/                                   # Uji otomatis (pytest): test_search.py, test_queries.py
 ├── notebooks/
 │   ├── 01_eda.ipynb                         # Tahap 1: Exploratory Data Analysis lengkap (17 bagian)
 │   └── 02_preprocessing.ipynb               # Tahap 2: peragaan, uji, dan analisis preprocessing
-├── docs/arsitektur.md                       # Penjelasan alur & rumus
+├── docs/
+│   ├── arsitektur.md                        # Penjelasan alur & rumus
+│   └── query_uji.md                         # Rancangan 40 query uji
 ├── weekly_log.md                            # Catatan progres per tahap
 ├── requirements.txt
 └── README.md
@@ -72,8 +76,8 @@ Catatan progres tiap tahap (tanggal, rincian pekerjaan, temuan, dan keterbatasan
 |-------|----------|--------|
 | 1 | Inisiasi proyek, dataset, dan EDA | Selesai |
 | 2 | Modul preprocessing teks (Sastrawi) | Selesai |
-| 3 | 30 query uji dan kunci relevansi | Berikutnya |
-| 4 | TF-IDF, cosine similarity, dan ranking | Belum |
+| 3 | 40 query uji dan kunci relevansi | Selesai |
+| 4 | TF-IDF, cosine similarity, dan ranking | Berikutnya |
 | 5 | Eksperimen | Belum |
 | 6 | Analisis kegagalan dan ekspor indeks/model | Belum |
 | 7 | Aplikasi web Flask dan finalisasi repositori | Belum |

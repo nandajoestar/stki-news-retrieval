@@ -7,9 +7,9 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 | Tahap | Kegiatan | Tanggal | Status |
 |-------|----------|---------|--------|
 | 1 | Inisiasi proyek, dataset, dan EDA (`01_eda.ipynb`) | 5 Nov 2026 | Selesai ✅ |
-| 2 | Modul preprocessing teks (`preprocessing.py` dengan Sastrawi) dan notebook `02_preprocessing.ipynb` | 1 Des 2026 | Selesai ✅ |
-| 3 | 30 query uji dan kunci relevansi (`data/queries.csv`) | - | Berikutnya ⏳ |
-| 4 | TF-IDF, cosine similarity, dan fungsi ranking (`tfidf.py`, `search_engine.py`, `03_tfidf_cosine.ipynb`) | - | Belum |
+| 2 | Modul preprocessing teks (`preprocessing.py` dengan Sastrawi) dan notebook `02_preprocessing.ipynb` | 1 Des | Selesai ✅ |
+| 3 | 40 query uji dan kunci relevansi (`data/queries.csv`) | 2 Des | Selesai ✅ |
+| 4 | TF-IDF, cosine similarity, dan fungsi ranking (`tfidf.py`, `search_engine.py`, `03_tfidf_cosine.ipynb`) | - | Berikutnya ⏳ |
 | 5 | Eksperimen (dengan vs tanpa cleaning, stemming, bobot judul, dan BM25) | - | Belum |
 | 6 | Analisis kegagalan dan ekspor indeks/model | - | Belum |
 | 7 | Aplikasi web Flask dan finalisasi repositori | - | Belum |
@@ -62,7 +62,7 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 
 ## Tahap 2: Pengembangan Modul Preprocessing Teks
 
-**Tanggal:** 1 Des 2026  
+**Tanggal:** [1 Des]  
 **Target:** Membangun dan menguji *pipeline* preprocessing teks berbahasa Indonesia yang dipakai bersama oleh pembobotan TF-IDF, mesin pencari, dan aplikasi web.  
 **Status:** Selesai ✅
 
@@ -85,3 +85,36 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 - Angka dan kata bertanda hubung terpotong oleh tokenizer (3,3% token mengandung angka dan dibuang), sehingga query seperti "APBN 2025" kehilangan bagian tahunnya.
 - Keputusan penanganan nama diri (daftar pengecualian stemming atau tidak) **belum diambil** dan perlu diputuskan sebelum Tahap 5, karena mengubah preprocessing berarti indeks dibangun ulang dan seluruh hasil eksperimen dibandingkan ulang.
 - Kualitas stemming Sastrawi belum diukur terhadap data berlabel; evaluasinya direncanakan pada Tahap 5 lewat uji ablation dengan vs tanpa stemming.
+
+---
+
+## Tahap 3: 40 Query Uji dan Kunci Relevansi
+
+**Tanggal:** [2 Des]  
+**Target:** Menyusun dan mengunci 40 query uji beserta kunci relevansinya sebelum mesin pencari diuji, agar evaluasi tetap objektif.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Penentuan jumlah dan jenis query.** Dipilih 40 query dalam empat jenis: 18 peristiwa, 12 nama diri, 7 topik umum, dan 3 tanpa jawaban, agar tiap jenis dapat dianalisis terpisah (alasan lengkap di `docs/query_uji.md`).
+2. **Pemilihan artikel target.** 18 artikel target dipilih acak dari 461 artikel berpanjang 120 sampai 600 kata, dengan `random_state=42` dan proporsi sumber 8 Kompas, 5 Tempo, dan 5 Detik.
+3. **Penulisan query.** Query peristiwa ditulis sebagai deskripsi tanpa judul artikel. Query nama diri memakai 5 nama yang berubah akibat stemming (Bekasi, Kejagung, Bali, Maluku, Penjaringan) dan 7 nama kontrol. Query topik dan query tanpa jawaban memakai kata kunci yang sudah dicek jumlah kemunculannya di korpus. Draf awal disusun dengan bantuan AI, lalu diperiksa dan disetujui penulis.
+4. **Kunci relevansi.** Untuk nama diri dan topik, kunci dibuat otomatis dari aturan pada teks asli yang sudah dibersihkan (bukan dari hasil mesin pencari), sehingga tidak condong ke sistem yang diuji. Untuk peristiwa, kunci adalah artikel target ditambah artikel kandidat yang disetujui manual.
+5. **Pemeriksa otomatis.** `src/check_queries.py` dan `tests/test_queries.py` memastikan komposisi jenis, tidak ada judul atau salinan 3 kata berurutan dari artikel target, kunci otomatis konsisten dengan aturannya, dan kata pada query tanpa jawaban benar-benar tidak ada di korpus. Seluruh pemeriksaan lulus.
+6. **Verifikasi manual.** Penulis memeriksa seluruh 83 artikel kunci query topik (semuanya dinyatakan relevan) dan membaca ulang 18 query peristiwa. Dari 7 artikel kandidat tambahan, 2 ditambahkan (artikel 81 pada Q11 dan artikel 17 pada Q18) dan 5 ditolak.
+7. **Pemeriksaan validitas tambahan.** Kunci nama diri dihitung ulang dengan metode berbeda, dan kemiripan seluruh artikel target dengan artikel lain diperiksa. Hasilnya di `docs/query_uji.md`.
+
+### Temuan Penting
+
+- Pemeriksa otomatis langsung menandai 4 query peristiwa yang menyalin 3 kata berurutan dari artikel target pada draf pertama, lalu ditulis ulang sampai lolos.
+- Jumlah artikel relevan sangat bervariasi: 4 sampai 25 untuk nama diri, 5 sampai 27 untuk topik, dan 1 sampai 2 untuk peristiwa.
+- Empat artikel (434, 403, 231, 318) menyebut nama Bekasi, Gerindra, Jokowi, atau Gibran hanya di tautan promosi Tempo "Pilihan Editor", sehingga tidak dihitung relevan. Ini menunjukkan pentingnya pembersihan noise pada tahap evaluasi, bukan hanya pada indeks.
+- Tidak ada artikel lain yang nyaris kembar dengan target (kemiripan n-gram karakter tertinggi 0,61, yaitu pasangan 198 dan 81 yang sudah dimasukkan ke kunci), sehingga kunci satu artikel pada query peristiwa dapat dipertanggungjawabkan.
+- Untuk query nama diri, Precision@10 tidak bisa mencapai 1 pada beberapa query karena artikel relevannya kurang dari 10 (misalnya Maluku hanya 4), sehingga evaluasi memakai R-Precision atau MAP.
+
+### Catatan dan Keterbatasan
+
+- Query harus dikunci lewat commit Git sebelum Tahap 4, dan tidak boleh diubah setelah melihat hasil mesin pencari.
+- Kunci relevansi nama diri bersifat leksikal (kata muncul di isi artikel), bukan penilaian makna. Kunci topik sudah diperiksa manual untuk artikel yang memuat kata kunci, tetapi artikel relevan yang tidak memuat kata kunci hanya ditinjau lewat daftar sinonim sehingga recall kunci topik mungkin sedikit di bawah sempurna.
+- Satu orang menilai relevansi, sehingga belum ada ukuran kesepakatan antar penilai.
+- Panjang query berbeda antar jenis (peristiwa berupa kalimat, nama diri hanya satu kata), dan efek jenis query tidak dapat dipisahkan dari efek panjangnya.
