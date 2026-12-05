@@ -7,15 +7,15 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 | Tahap | Kegiatan | Tanggal | Status |
 |-------|----------|---------|--------|
 | 1 | Inisiasi proyek, dataset, dan EDA (`01_eda.ipynb`) | 5 Nov 2026 | Selesai ✅ |
-| 2 | Modul preprocessing teks (`preprocessing.py` dengan Sastrawi) dan notebook `02_preprocessing.ipynb` | 1 Des | Selesai ✅ |
-| 3 | 40 query uji dan kunci relevansi (`data/queries.csv`) | 2 Des | Selesai ✅ |
-| 4 | TF-IDF, cosine similarity, dan fungsi ranking (`tfidf.py`, `search_engine.py`, `03_tfidf_cosine.ipynb`) | - | Berikutnya ⏳ |
-| 5 | Eksperimen (dengan vs tanpa cleaning, stemming, bobot judul, dan BM25) | - | Belum |
+| 2 | Modul preprocessing teks (`preprocessing.py` dengan Sastrawi) dan notebook `02_preprocessing.ipynb` | 1 Des 2026 | Selesai ✅ |
+| 3 | 40 query uji dan kunci relevansi (`data/queries.csv`) | 2 Des 2026 | Selesai ✅ |
+| 4 | TF-IDF, cosine similarity, dan fungsi ranking (`tfidf.py`, `search_engine.py`, `03_tfidf_cosine.ipynb`) | 5 Des 2026 | Selesai ✅ |
+| 5 | Eksperimen (dengan vs tanpa cleaning, stemming, bobot judul, dan BM25) | - | Berikutnya ⏳ |
 | 6 | Analisis kegagalan dan ekspor indeks/model | - | Belum |
 | 7 | Aplikasi web Flask dan finalisasi repositori | - | Belum |
 | 8 | Laporan akhir dan demo | - | Belum |
 
-> **Catatan konsistensi repositori:** berkas `src/tfidf.py`, `src/build_index.py`, `src/search_engine.py`, dan folder `app/` (Flask) sudah ada di repositori sebagai kerangka awal (ikut ter-commit pada 5 Nov 2026). Namun semuanya **belum diuji, belum didokumentasikan lewat notebook, dan belum dihitung sebagai tahap selesai**. Pengujian dan dokumentasinya dikerjakan pada Tahap 4 (TF-IDF dan ranking) dan Tahap 7 (aplikasi web).
+> **Catatan konsistensi repositori:** berkas `src/tfidf.py`, `src/build_index.py`, `src/search_engine.py`, dan folder `app/` (Flask) sudah ada di repositori sebagai kerangka awal (ikut ter-commit pada 5 Nov 2026). `tfidf.py` dan `search_engine.py` sudah diverifikasi, diperbaiki, dan didokumentasikan lewat notebook pada Tahap 4 (`build_index.py` hanya membungkus `SearchEngine.build` yang diuji di notebook yang sama). Folder `app/` (Flask) **belum diuji dan belum dihitung sebagai tahap selesai**; pengujian dan dokumentasinya dikerjakan pada Tahap 7.
 
 ---
 
@@ -62,7 +62,7 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 
 ## Tahap 2: Pengembangan Modul Preprocessing Teks
 
-**Tanggal:** [1 Des]  
+**Tanggal:** 1 Des 2026  
 **Target:** Membangun dan menguji *pipeline* preprocessing teks berbahasa Indonesia yang dipakai bersama oleh pembobotan TF-IDF, mesin pencari, dan aplikasi web.  
 **Status:** Selesai ✅
 
@@ -90,7 +90,7 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 
 ## Tahap 3: 40 Query Uji dan Kunci Relevansi
 
-**Tanggal:** [2 Des]  
+**Tanggal:** 2 Des 2026  
 **Target:** Menyusun dan mengunci 40 query uji beserta kunci relevansinya sebelum mesin pencari diuji, agar evaluasi tetap objektif.  
 **Status:** Selesai ✅
 
@@ -119,11 +119,13 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 - Satu orang menilai relevansi, sehingga belum ada ukuran kesepakatan antar penilai.
 - Panjang query berbeda antar jenis (peristiwa berupa kalimat, nama diri hanya satu kata), dan efek jenis query tidak dapat dipisahkan dari efek panjangnya.
 
+*Catatan: berkas `src/check_queries.py` dan `tests/test_queries.py` baru ter-commit pada 5 Des 2026 (commit 36f7383, pesan "week 3 test queries"), setelah commit Tahap 3 pada 4 Des 2026. `data/queries.csv` tidak berubah sejak commit 469829a, sehingga kunci query tetap sama.*
+
 ---
 
 ## Tahap 4: TF-IDF, Cosine Similarity, dan Fungsi Ranking
 
-**Tanggal:** [5 Des]  
+**Tanggal:** 5 Des 2026  
 **Target:** Memverifikasi implementasi TF-IDF dan cosine similarity secara independen, melengkapi fungsi ranking untuk evaluasi, dan mendokumentasikannya.  
 **Status:** Selesai ✅
 
