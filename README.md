@@ -8,7 +8,8 @@ Proyek Tugas Akhir mata kuliah **Sistem Temu Kembali Informasi (STKI)**. Aplikas
 stki-final-project/
 ├── data/
 │   ├── processed/indonesia_news_clean.csv   # Dataset berita (500 artikel: Kompas, Tempo, Detik)
-│   ├── queries.csv                          # 40 query uji + kunci relevansi (Tahap 3)
+│   ├── queries.csv                          # 40 query uji + kunci relevansi (Tahap 3, terkunci)
+│   ├── query_folds.csv                      # Pembagian 5 lipatan validasi silang (Tahap 5)
 │   └── index/                               # Indeks & cache stemming (dibuat otomatis, tidak di-commit)
 ├── src/                                     # Inti algoritma STKI
 │   ├── config.py                            # Path & parameter
@@ -16,19 +17,23 @@ stki-final-project/
 │   ├── tfidf.py                             # TF, IDF, vektor ternormalisasi, inverted index, cosine
 │   ├── search_engine.py                     # Build/load indeks, ranking, peringkat, penjelasan skor, snippet
 │   ├── build_index.py                       # Skrip membangun indeks
-│   └── check_queries.py                     # Pemeriksa otomatis query uji
+│   ├── check_queries.py                     # Pemeriksa otomatis query uji
+│   ├── bm25.py                              # BM25 (pembanding TF-IDF)
+│   ├── metrics.py                           # Metrik evaluasi (AP, nDCG, RR, dst.)
+│   └── eksperimen.py                        # Eksperimen Tahap 5 (validasi silang, statistik)
 ├── app/                                     # Aplikasi web Flask
 │   ├── app.py                               # Routing (/, /search, /document/<id>, /api/search)
 │   ├── templates/                           # base, index, results, document
 │   └── static/style.css
-├── tests/                                   # Uji otomatis (pytest): test_search.py, test_tfidf.py, test_queries.py
+├── tests/                                   # Uji otomatis (pytest): test_search.py, test_tfidf.py, test_queries.py, test_metrics.py, test_bm25.py, test_eksperimen.py
 ├── notebooks/
 │   ├── 01_eda.ipynb                         # Tahap 1: Exploratory Data Analysis lengkap (17 bagian)
 │   ├── 02_preprocessing.ipynb               # Tahap 2: peragaan, uji, dan analisis preprocessing
 │   └── 03_tfidf_cosine.ipynb                # Tahap 4: verifikasi TF-IDF, cosine, dan ranking
 ├── docs/
 │   ├── arsitektur.md                        # Penjelasan alur & rumus
-│   └── query_uji.md                         # Rancangan 40 query uji
+│   ├── query_uji.md                         # Rancangan 40 query uji
+│   └── desain_eksperimen.md                 # Rancangan eksperimen Tahap 5 (dikunci sebelum dijalankan)
 ├── weekly_log.md                            # Catatan progres per tahap
 ├── requirements.txt
 └── README.md
@@ -80,7 +85,7 @@ Catatan progres tiap tahap (tanggal, rincian pekerjaan, temuan, dan keterbatasan
 | 2 | Modul preprocessing teks (Sastrawi) | Selesai |
 | 3 | 40 query uji dan kunci relevansi | Selesai |
 | 4 | TF-IDF, cosine similarity, dan ranking | Selesai |
-| 5 | Eksperimen | Berikutnya |
+| 5 | Eksperimen | Sedang dikerjakan |
 | 6 | Analisis kegagalan dan ekspor indeks/model | Belum |
 | 7 | Aplikasi web Flask dan finalisasi repositori | Belum |
 | 8 | Laporan akhir dan demo | Belum |
