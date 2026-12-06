@@ -83,3 +83,13 @@ def test_search_top_k_edge_cases(mini_engine):
     assert mini_engine.search("harga beras", top_k=0) == []
     assert mini_engine.search("", top_k=5) == []
     assert len(mini_engine.search("harga beras", top_k=100)) == 2
+
+
+def test_raw_tf_option_changes_weights_but_stays_normalized():
+    docs = [["a", "a", "a", "b"], ["b", "c"], ["a", "c", "c"]]
+    log, raw = TfidfModel("log").fit(docs), TfidfModel("raw").fit(docs)
+    assert log.doc_vectors[0]["a"] != pytest.approx(raw.doc_vectors[0]["a"])
+    for v in raw.doc_vectors:
+        assert sum(w * w for w in v.values()) == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        TfidfModel("lain")

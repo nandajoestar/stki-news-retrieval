@@ -112,3 +112,20 @@ def preprocess(text, stemming: bool = True) -> list:
     if stemming:
         tokens = remove_stopwords(stem_tokens(tokens))
     return tokens
+
+
+def preprocess_config(text, cleaning: bool = True, stopword: bool = True, stemming: bool = True) -> list:
+    """Pipeline dengan komponen yang dapat dimatikan satu per satu (dipakai eksperimen ablation).
+    Dengan semua komponen aktif hasilnya identik dengan `preprocess`."""
+    if not isinstance(text, str):
+        return []
+    if cleaning:
+        text = clean_text(text)
+    tokens = tokenize(case_folding(text))
+    if stopword:
+        tokens = remove_stopwords(tokens)
+    if stemming:
+        tokens = stem_tokens(tokens)
+        if stopword:
+            tokens = remove_stopwords(tokens)
+    return tokens

@@ -1,7 +1,7 @@
 """Pembobotan TF-IDF yang diimplementasikan manual (tanpa scikit-learn)
 beserta inverted index untuk pencarian cepat.
 
-  TF     = 1 + log10(f)            (log-scaled term frequency)
+  TF     = 1 + log10(f)            (log-scaled term frequency; opsi tf="raw" memakai f)
   IDF    = log10(N / df) + 1       (inverse document frequency, +1 agar tidak 0)
   bobot  = TF x IDF, lalu dinormalisasi L2 per dokumen
 """
@@ -10,7 +10,10 @@ from collections import Counter, defaultdict
 
 
 class TfidfModel:
-    def __init__(self):
+    def __init__(self, tf: str = "log"):
+        if tf not in ("log", "raw"):
+            raise ValueError("tf harus 'log' atau 'raw'")
+        self.tf = tf                  # "log": 1 + log10(f), "raw": f
         self.idf = {}                 # term -> nilai idf
         self.doc_vectors = []         # per dokumen: {term: bobot ternormalisasi}
         self.inverted_index = {}      # term -> [(doc_id, bobot), ...]
@@ -35,8 +38,11 @@ class TfidfModel:
         return self
 
     # ---------- transformasi ----------
+    def _tf(self, f: int) -> float:
+        return f if getattr(self, "tf", "log") == "raw" else 1 + math.log10(f)
+
     def _vectorize(self, counts: Counter) -> dict:
-        vec = {t: (1 + math.log10(f)) * self.idf[t]
+        vec = {t: self._tf(f) * self.idf[t]
                for t, f in counts.items() if t in self.idf}
         norm = math.sqrt(sum(w * w for w in vec.values()))
         return {t: w / norm for t, w in vec.items()} if norm else {}
