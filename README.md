@@ -29,7 +29,9 @@ stki-final-project/
 ├── notebooks/
 │   ├── 01_eda.ipynb                         # Tahap 1: Exploratory Data Analysis lengkap (17 bagian)
 │   ├── 02_preprocessing.ipynb               # Tahap 2: peragaan, uji, dan analisis preprocessing
-│   └── 03_tfidf_cosine.ipynb                # Tahap 4: verifikasi TF-IDF, cosine, dan ranking
+│   ├── 03_tfidf_cosine.ipynb                # Tahap 4: verifikasi TF-IDF, cosine, dan ranking
+│   └── 04_evaluasi.ipynb                    # Tahap 5: hasil eksperimen dan analisisnya
+├── results/                                 # Hasil eksperimen Tahap 5 (CSV, dihasilkan src.eksperimen)
 ├── docs/
 │   ├── arsitektur.md                        # Penjelasan alur & rumus
 │   ├── query_uji.md                         # Rancangan 40 query uji
@@ -54,6 +56,7 @@ pip install -r requirements.txt
 jupyter notebook notebooks/01_eda.ipynb
 jupyter notebook notebooks/02_preprocessing.ipynb
 jupyter notebook notebooks/03_tfidf_cosine.ipynb
+jupyter notebook notebooks/04_evaluasi.ipynb
 
 # 4. Bangun indeks. Proses pertama lambat karena stemming Sastrawi,
 #    hasil stemming di-cache sehingga build berikutnya cepat.
@@ -85,8 +88,8 @@ Catatan progres tiap tahap (tanggal, rincian pekerjaan, temuan, dan keterbatasan
 | 2 | Modul preprocessing teks (Sastrawi) | Selesai |
 | 3 | 40 query uji dan kunci relevansi | Selesai |
 | 4 | TF-IDF, cosine similarity, dan ranking | Selesai |
-| 5 | Eksperimen | Sedang dikerjakan |
-| 6 | Analisis kegagalan dan ekspor indeks/model | Belum |
+| 5 | Eksperimen | Selesai |
+| 6 | Analisis kegagalan dan ekspor indeks/model | Berikutnya |
 | 7 | Aplikasi web Flask dan finalisasi repositori | Belum |
 | 8 | Laporan akhir dan demo | Belum |
 

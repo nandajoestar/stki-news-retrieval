@@ -152,3 +152,39 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 - Skor pada query kalimat bebas rendah (sekitar 0,1 sampai 0,2) karena hanya sebagian kecil kata yang sama dengan artikel.
 - Pembobotan judul dua kali dan bentuk TF log masih keputusan awal; keduanya diuji lewat ablation di Tahap 5.
 
+---
+
+## Tahap 5: Eksperimen
+
+**Tanggal:** 10 Des  
+**Target:** Membandingkan konfigurasi pencarian pada 40 query terkunci sesuai rancangan yang di-commit sebelum eksperimen, dan melaporkan hasilnya apa adanya.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Kode dan pengujian.** Ditambahkan `src/bm25.py` (BM25 manual), `src/metrics.py` (AP, P@k, Recall, R-Precision, nDCG, RR), dan `src/eksperimen.py` (validasi silang, bootstrap, uji Wilcoxon, koreksi Holm). `preprocessing.py` dan `tfidf.py` diberi opsi untuk mematikan komponen dan mengganti bentuk TF tanpa mengubah perilaku lama. Total 41 uji pytest lulus.
+2. **Rancangan dikunci sebelum eksperimen.** `docs/desain_eksperimen.md` dan `data/query_folds.csv` di-commit (ed92698) sebelum eksperimen dijalankan. Sidik SHA-256 `queries.csv` tertanam di kode, dan program menolak berjalan bila sidik tidak cocok.
+3. **Konfigurasi.** Tujuh konfigurasi TF-IDF (baseline E0, bertahap E1 sampai E3, dan tiga ablation), enam kombinasi TF-IDF (bobot judul dan bentuk TF), sembilan kombinasi BM25 (k1 dan b), serta BM25 baku sebagai pembanding.
+4. **Validasi silang.** 37 query berjawaban dibagi 5 lipatan berstrata menurut jenis (seed 42). Parameter dipilih pada empat lipatan dan diukur pada satu lipatan sisanya, sehingga tidak ada query yang menyetel parameternya sendiri. Dua perbandingan utama (P1 dan P2) diuji dengan bootstrap, Wilcoxon, dan koreksi Holm.
+5. **Pelaksanaan.** `python -m src.eksperimen` dijalankan sekali (4 detik); hasil mentah ada di `results/` (11 berkas) dan dianalisis di `notebooks/04_evaluasi.ipynb`.
+
+### Temuan Penting
+
+- **P1 tidak terpenuhi.** MAP model penuh (E3) 0,970 vs baseline mentah (E0) 0,979, selisih relatif −1,0% (selang kepercayaan 95% −4,2% sampai +1,6%, p Holm 0,96). Kriteria kenaikan 10% dengan p < 0,05 tidak tercapai.
+- **P2: tidak ada perbedaan yang terbukti.** TF-IDF dengan validasi silang 0,969 vs BM25 0,965 (+0,4%, selang −0,5% sampai +2,0%, p Holm 0,93).
+- **Efek langit-langit.** 27 dari 37 query sempurna pada E0 dan E3, seluruh 18 query peristiwa mendapat AP 1,0, dan hanya 11 dari 37 query yang AP-nya berbeda antar konfigurasi. Evaluasi ini terlalu mudah untuk membedakan metode.
+- **Efek stemming berlawanan arah.** Menurunkan AP query nama diri (E3 0,944 vs E0 0,998) tetapi menaikkan AP query topik (0,936 vs 0,893), sehingga rata-rata keseluruhan tampak datar.
+- **RQ3 terjawab.** Stemming menurunkan AP nama diri yang kata dasarnya berubah rata-rata 0,135 (Penjaringan 0,44, Maluku 0,13, Bekasi 0,11) dibanding 0,000 pada nama kontrol (selang kepercayaan −0,29 sampai −0,02). Kejagung dan Bali tidak terdampak karena tidak ada artikel yang memuat kata *jagung* maupun *bal*.
+- **Parameter.** Pilihan parameter pada tiap lipatan berganti-ganti, dan selisih MAP antar sembilan kombinasi BM25 hanya 0,008. TF mentah konsisten lebih buruk daripada TF logaritmik.
+- **Query tanpa jawaban** tidak menghasilkan hasil kosong: "harga beras naik" 83 hasil, "harga bitcoin hari ini" 43 hasil, dan "satelit dan roket" 1 hasil (kata *meroket* di-stem menjadi *roket*).
+
+### Catatan dan Keterbatasan
+
+- Hasil P1 **tidak berarti** praproses tidak berguna: evaluasi terlalu mudah (efek langit-langit), dan kunci relevansi nama diri dan topik bersifat leksikal sehingga agak melingkar bagi sistem berbasis kata dan berpotensi merugikan stemming.
+- Sampel kecil (37 query, 500 artikel), selang kepercayaan lebar, satu penilai, dan panjang query berbeda antar jenis.
+- Selain P1 dan P2, semua perbandingan (bertahap, ablation, grid parameter, per jenis, RQ3) bersifat eksploratif tanpa klaim signifikansi.
+- Rancangan tidak diubah setelah eksperimen dan tidak ada query atau konfigurasi yang dibuang.
+- Dateline Kompas tidak terhapus di indeks produksi; pengaruhnya pada skor tidak diukur terpisah.
+- Satu uji kode sebelum eksperimen kebetulan memakai kata yang sama dengan query tanpa jawaban Q40. Hal ini tidak memengaruhi rancangan karena query tanpa jawaban hanya dilaporkan deskriptif.
+
+
