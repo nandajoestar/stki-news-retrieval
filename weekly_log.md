@@ -187,4 +187,35 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 - Dateline Kompas tidak terhapus di indeks produksi; pengaruhnya pada skor tidak diukur terpisah.
 - Satu uji kode sebelum eksperimen kebetulan memakai kata yang sama dengan query tanpa jawaban Q40. Hal ini tidak memengaruhi rancangan karena query tanpa jawaban hanya dilaporkan deskriptif.
 
+---
+
+## Tahap 6: Analisis Kegagalan dan Ekspor
+
+**Tanggal:** 10 Des
+**Target:** Menelusuri penyebab query yang tidak sempurna pada Tahap 5, menguji satu perbaikan yang diusulkan, dan memastikan repositori dapat dijalankan cepat pada clone baru.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Analisis kegagalan.** 11 query yang tidak sempurna ditelusuri dengan `SearchEngine.jelaskan`. Artikel di luar kunci yang berada di atas artikel relevan diklasifikasikan menjadi tabrakan stem, semua kata cocok, dan sebagian kata cocok. Kunci relevansi (`queries.csv`) tidak diubah.
+2. **Uji diagnostik stopword *jakarta*.** Stopword itu dilepas sementara di notebook untuk menjelaskan kegagalan Q36. Sistem produksi tidak diubah.
+3. **Varian eksploratif E5 (nama diri dilindungi dari stemming).** Ditambahkan `daftar_nama_diri` dan opsi `lindungi` pada `preprocess_config`, serta `src/eksperimen_lanjutan.py`. Aturan daftar (muncul minimal 3 kali, minimal 90% berhuruf kapital di tengah kalimat, dari isi artikel) ditetapkan sebelum dijalankan dan tidak disetel. Total 44 uji pytest lulus.
+4. **Ekspor.** Cache stemming (`data/index/stem_cache.json`, 14.380 kata, sekitar 300 KB) kini ikut di-commit lewat pengecualian di `.gitignore`.
+5. **Dokumentasi.** `docs/analisis_lanjutan.md` dan `notebooks/05_analisis_kegagalan.ipynb`.
+
+### Temuan Penting
+
+- **Dua kelemahan sistem yang terbukti.** (1) Tabrakan stem pada nama diri: Bekasi dengan *bekas*, Maluku dengan *malu*, Penjaringan dengan *jaring* dan *jaringan*. (2) Stopword khusus `jakarta` membuat query "kampanye pilkada Jakarta" diproses menjadi "kampanye pilkada"; bila stopword itu dilepas, AP Q36 naik dari 0,626 menjadi 0,677 tanpa merugikan query lain.
+- **Kelemahan kunci relevansi.** Pada Q32 ("kasus korupsi"), dari 15 artikel di luar kunci yang berada di atas artikel relevan, 6 memuat kedua kata query dan beberapa tampak membahas kasus korupsi. Pada Q34, sebagian selisih baseline adalah artefak kunci. Kunci yang dibuat dari kemunculan kata terlalu sempit.
+- **Keuntungan praproses nyata pada sebagian query.** Pada Q35, stopword removal membuang kata *lalu* sehingga berita lalu lintas padat turun peringkatnya.
+- **Varian E5.** MAP 0,988 dibanding E3 0,970 (selisih +0,018, selang kepercayaan 0,000 sampai 0,047, p = 0,068): memperbaiki ketiga nama yang dirugikan (AP kembali 1,0), tidak ada query yang memburuk (4 menang, 0 kalah, 33 seri), dan keuntungan pada query topik terjaga. Dari 1.222 kata yang dilindungi, 48 akan berubah bila di-stem.
+- **Masalah ekspor yang diperbaiki.** Cache stemming sebelumnya diabaikan `.gitignore`, sehingga clone baru harus menunggu stemming ulang beberapa menit. Dengan cache di-commit, build indeks pada clone baru sekitar setengah detik.
+
+### Catatan dan Keterbatasan
+
+- Seluruh analisis tahap ini **post-hoc dan eksploratif**; tidak menggantikan hasil pra-rancangan Tahap 5.
+- E5 dirancang setelah melihat hasil dan diuji pada query yang sama yang memperlihatkan masalahnya, sehingga perbaikan pada ketiga nama itu tidak mengejutkan. Daftar yang dilindungi juga menjaring kata institusi dan kata biasa (misalnya *kehutanan*, *perindustrian*, *bersyarat*) yang kerugiannya tidak terukur oleh query uji.
+- **E5 tidak diadopsi.** Sistem dibekukan agar notebook 02 sampai 04, hasil Tahap 5, dan aplikasi tetap konsisten. Perbaikan stopword `jakarta` dan daftar nama diri dicatat sebagai saran pengembangan.
+- Kumpulan query yang lebih sulit (parafrase dan sinonim) tidak dikerjakan karena keterbatasan waktu; dicatat sebagai saran pengembangan.
+
 

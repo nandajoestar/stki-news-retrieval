@@ -64,4 +64,6 @@ Thumbs.db
 # Proyek ini
 data/index/*.pkl
 data/index/*.json
+# cache stemming ikut di-commit agar build indeks pertama cepat
+!data/index/stem_cache.json
 .ipynb_checkpoints/

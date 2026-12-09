@@ -10,7 +10,7 @@ stki-final-project/
 │   ├── processed/indonesia_news_clean.csv   # Dataset berita (500 artikel: Kompas, Tempo, Detik)
 │   ├── queries.csv                          # 40 query uji + kunci relevansi (Tahap 3, terkunci)
 │   ├── query_folds.csv                      # Pembagian 5 lipatan validasi silang (Tahap 5)
-│   └── index/                               # Indeks & cache stemming (dibuat otomatis, tidak di-commit)
+│   └── index/                               # stem_cache.json (di-commit agar build cepat); indeks .pkl dibuat otomatis, tidak di-commit
 ├── src/                                     # Inti algoritma STKI
 │   ├── config.py                            # Path & parameter
 │   ├── preprocessing.py                     # Cleaning, case folding, tokenizing, stopword, stemming
@@ -20,22 +20,25 @@ stki-final-project/
 │   ├── check_queries.py                     # Pemeriksa otomatis query uji
 │   ├── bm25.py                              # BM25 (pembanding TF-IDF)
 │   ├── metrics.py                           # Metrik evaluasi (AP, nDCG, RR, dst.)
-│   └── eksperimen.py                        # Eksperimen Tahap 5 (validasi silang, statistik)
+│   ├── eksperimen.py                        # Eksperimen Tahap 5 (validasi silang, statistik)
+│   └── eksperimen_lanjutan.py               # Analisis lanjutan Tahap 6 (post-hoc, eksploratif)
 ├── app/                                     # Aplikasi web Flask
 │   ├── app.py                               # Routing (/, /search, /document/<id>, /api/search)
 │   ├── templates/                           # base, index, results, document
 │   └── static/style.css
-├── tests/                                   # Uji otomatis (pytest): test_search.py, test_tfidf.py, test_queries.py, test_metrics.py, test_bm25.py, test_eksperimen.py
+├── tests/                                   # Uji otomatis (pytest): test_search.py, test_tfidf.py, test_queries.py, test_metrics.py, test_bm25.py, test_eksperimen.py, test_lanjutan.py
 ├── notebooks/
 │   ├── 01_eda.ipynb                         # Tahap 1: Exploratory Data Analysis lengkap (17 bagian)
 │   ├── 02_preprocessing.ipynb               # Tahap 2: peragaan, uji, dan analisis preprocessing
 │   ├── 03_tfidf_cosine.ipynb                # Tahap 4: verifikasi TF-IDF, cosine, dan ranking
-│   └── 04_evaluasi.ipynb                    # Tahap 5: hasil eksperimen dan analisisnya
+│   ├── 04_evaluasi.ipynb                    # Tahap 5: hasil eksperimen dan analisisnya
+│   └── 05_analisis_kegagalan.ipynb          # Tahap 6: analisis kegagalan dan perbaikan yang diusulkan
 ├── results/                                 # Hasil eksperimen Tahap 5 (CSV, dihasilkan src.eksperimen)
 ├── docs/
 │   ├── arsitektur.md                        # Penjelasan alur & rumus
 │   ├── query_uji.md                         # Rancangan 40 query uji
-│   └── desain_eksperimen.md                 # Rancangan eksperimen Tahap 5 (dikunci sebelum dijalankan)
+│   ├── desain_eksperimen.md                 # Rancangan eksperimen Tahap 5 (dikunci sebelum dijalankan)
+│   └── analisis_lanjutan.md                 # Aturan analisis Tahap 6 (post-hoc, eksploratif)
 ├── weekly_log.md                            # Catatan progres per tahap
 ├── requirements.txt
 └── README.md
@@ -57,6 +60,7 @@ jupyter notebook notebooks/01_eda.ipynb
 jupyter notebook notebooks/02_preprocessing.ipynb
 jupyter notebook notebooks/03_tfidf_cosine.ipynb
 jupyter notebook notebooks/04_evaluasi.ipynb
+jupyter notebook notebooks/05_analisis_kegagalan.ipynb
 
 # 4. Bangun indeks. Proses pertama lambat karena stemming Sastrawi,
 #    hasil stemming di-cache sehingga build berikutnya cepat.
@@ -89,8 +93,8 @@ Catatan progres tiap tahap (tanggal, rincian pekerjaan, temuan, dan keterbatasan
 | 3 | 40 query uji dan kunci relevansi | Selesai |
 | 4 | TF-IDF, cosine similarity, dan ranking | Selesai |
 | 5 | Eksperimen | Selesai |
-| 6 | Analisis kegagalan dan ekspor indeks/model | Berikutnya |
-| 7 | Aplikasi web Flask dan finalisasi repositori | Belum |
+| 6 | Analisis kegagalan dan ekspor indeks/model | Selesai |
+| 7 | Aplikasi web Flask dan finalisasi repositori | Berikutnya |
 | 8 | Laporan akhir dan demo | Belum |
 
 ## Catatan Dataset
