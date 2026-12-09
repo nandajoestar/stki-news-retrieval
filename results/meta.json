@@ -1,0 +1,8 @@
+{
+  "sidik_queries": "70f3fa87206a7488a24fc909b33ad9b9eff038e6eedaceee6c8f485fe5e32256",
+  "seed": 42,
+  "n_lipatan": 5,
+  "n_bootstrap": 10000,
+  "n_query_berjawaban": 37,
+  "detik": 4.1
+}
