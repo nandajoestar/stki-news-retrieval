@@ -2,6 +2,7 @@
 stopword removal, dan stemming (Sastrawi)."""
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from multiprocessing import Pool, cpu_count
 
@@ -114,7 +115,8 @@ def preprocess(text, stemming: bool = True) -> list:
     return tokens
 
 
-def preprocess_config(text, cleaning: bool = True, stopword: bool = True, stemming: bool = True) -> list:
+def preprocess_config(text, cleaning: bool = True, stopword: bool = True, stemming: bool = True,
+                      lindungi=None) -> list:
     """Pipeline dengan komponen yang dapat dimatikan satu per satu (dipakai eksperimen ablation).
     Dengan semua komponen aktif hasilnya identik dengan `preprocess`."""
     if not isinstance(text, str):
@@ -125,7 +127,25 @@ def preprocess_config(text, cleaning: bool = True, stopword: bool = True, stemmi
     if stopword:
         tokens = remove_stopwords(tokens)
     if stemming:
-        tokens = stem_tokens(tokens)
+        if lindungi:   # kata dalam himpunan `lindungi` (huruf kecil) tidak di-stem
+            tokens = [t if t in lindungi else stem_tokens([t])[0] for t in tokens]
+        else:
+            tokens = stem_tokens(tokens)
         if stopword:
             tokens = remove_stopwords(tokens)
     return tokens
+
+
+def daftar_nama_diri(teks_list, min_muncul: int = 3, rasio: float = 0.9) -> frozenset:
+    """Kandidat nama diri dari korpus: kata (huruf kecil) yang muncul minimal `min_muncul` kali di
+    tengah kalimat dan hampir selalu (>= `rasio`) diawali huruf kapital. Kata yang seluruhnya
+    kapital (singkatan) dan stopword tidak dihitung."""
+    kapital, total = Counter(), Counter()
+    for teks in teks_list:
+        for m in re.finditer(r"(?<![.!?]\s)(?<!^)\b([A-Za-z]{3,})\b", clean_text(teks)):
+            kata = m.group(1)
+            total[kata.lower()] += 1
+            if kata[0].isupper() and not kata.isupper():
+                kapital[kata.lower()] += 1
+    return frozenset(k for k in total
+                     if total[k] >= min_muncul and kapital[k] / total[k] >= rasio and k not in STOPWORDS)
