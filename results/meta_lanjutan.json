@@ -1,0 +1,7 @@
+{
+  "min_muncul": 3,
+  "rasio": 0.9,
+  "n_kata_dilindungi": 1222,
+  "n_dilindungi_yang_berubah_bila_di_stem": 48,
+  "sidik_queries": "70f3fa87206a7488a24fc909b33ad9b9eff038e6eedaceee6c8f485fe5e32256"
+}
