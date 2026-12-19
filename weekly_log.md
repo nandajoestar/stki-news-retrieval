@@ -218,4 +218,45 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 - **E5 tidak diadopsi.** Sistem dibekukan agar notebook 02 sampai 04, hasil Tahap 5, dan aplikasi tetap konsisten. Perbaikan stopword `jakarta` dan daftar nama diri dicatat sebagai saran pengembangan.
 - Kumpulan query yang lebih sulit (parafrase dan sinonim) tidak dikerjakan karena keterbatasan waktu; dicatat sebagai saran pengembangan.
 
+---
+
+## Tahap 7: RAG Ekstraktif Berbukti dengan Gerbang Kecukupan Bukti
+
+**Tanggal:** 20 Des
+**Target:** Menguji apakah gerbang kecukupan bukti (terinspirasi CRAG) dapat menolak pertanyaan di luar korpus tanpa menolak pertanyaan yang jawabannya ada, dengan jawaban ekstraktif yang terikat kutipan.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Kode.** `src/rag.py` (gerbang, kalimat bukti, kutipan, mode LLM opsional yang hanya diuji dengan LLM palsu), `src/check_rag_data.py`, dan `src/eksperimen_rag.py`. Total 62 tes lulus.
+2. **Rancangan dikunci sebelum evaluasi.** `docs/desain_rag.md` dan data latihan serta uji luar korpus di-commit (`7ef8858`) sebelum evaluasi dijalankan. Sidik berkas uji dikunci di kode.
+3. **Kalibrasi gerbang** hanya dari 16 pertanyaan latihan (8 berjawaban, 8 luar korpus). Ambang cakupan berbobot 0,6978 disimpan di `data/rag_ambang.json`.
+4. **Evaluasi** pada 37 pertanyaan berjawaban dan 15 pertanyaan luar korpus (Q38 sampai Q40 dan 12 pertanyaan baru).
+5. **Penilaian manual kalimat bukti** oleh satu penilai (penulis), 20 baris, rubrik 0/1/2.
+6. **Pembanding eksploratif** di `results/rag_pembanding.csv` dan `notebooks/06_evaluasi_rag.ipynb`, dibuat setelah evaluasi tanpa mengubah ambang atau hipotesis.
+7. **Koreksi bertanggal** di `docs/desain_rag.md`: klaim Q38 sampai Q40 dikoreksi dan kesalahan H1 (8%, bukan 10%) diperbaiki. Teks asli tidak dihapus.
+
+### Hasil
+
+| Hipotesis | Hasil | Status |
+|---|---|---|
+| H1 penolakan keliru | 0 dari 37 (batas maksimum 3) | Terpenuhi |
+| H2 penolakan benar | 14 dari 15 (batas minimum 9) | Terpenuhi |
+| H3 kutipan valid | 100% | Terpenuhi |
+| H4 kalimat bukti menjawab | 14 dari 20 bernilai 2 (batas minimum 14) | Terpenuhi tipis |
+
+**Pembanding (eksploratif, tanpa ambang):**
+- AUC: cakupan berbobot 1,000; cakupan tanpa bobot 0,996; skor top-1 0,908.
+- Penolakan benar versi longgar (kurang atau ragu): cakupan berbobot 14 dari 15, cakupan tanpa bobot 11 dari 15, skor top-1 13 dari 15.
+- Tanpa gerbang (selalu menjawab): 37 dari 37 berjawaban dijawab, 0 dari 15 luar korpus ditolak.
+- Artikel target ada di 3 teratas untuk 18 dari 18 pertanyaan peristiwa.
+- Latensi mode ekstraktif rata-rata 2,24 ms, p95 3,43 ms.
+
+### Catatan dan Keterbatasan
+
+- Uji luar korpus memakai kata kunci yang memang tidak ada di korpus, sehingga lebih mudah daripada pertanyaan sungguhan. Gerbang berbasis kata tidak dapat menolak pertanyaan yang kata-katanya ada di korpus tetapi jawabannya tidak.
+- Satu pertanyaan luar korpus lolos gerbang: U06 "daftar nominasi Grammy Awards" (kata *nominasi* dan *award* ada di korpus). Dua pertanyaan lain (U03 dan U12) berada kurang dari 0,001 di bawah ambang.
+- Ambang berasal dari 16 pertanyaan kalibrasi. Celah antara kelompok berjawaban dan luar korpus sangat sempit, sehingga ambang rapuh.
+- H4 dinilai satu penilai. Q11 dan Q17 adalah kasus batas; jika salah satunya turun menjadi 1, H4 gagal. Hasil ini dilaporkan apa adanya.
+- Mode LLM dan dense embedding tidak dievaluasi pada tahap ini.
 
