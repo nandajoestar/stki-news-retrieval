@@ -1,9 +1,12 @@
-"""Konfigurasi pytest: cegah pengujian menulis ke cache stemming asli (data/index)."""
+"""Konfigurasi pytest: seluruh sesi tes tidak boleh menulis ke cache stemming asli (data/index)."""
 import pytest
 
 from src import preprocessing as pp
 
 
-@pytest.fixture(autouse=True)
-def cache_stemming_sementara(tmp_path, monkeypatch):
-    monkeypatch.setattr(pp, "STEM_CACHE_PATH", tmp_path / "stem_cache_uji.json")
+@pytest.fixture(scope="session", autouse=True)
+def cache_stemming_sementara(tmp_path_factory):
+    mp = pytest.MonkeyPatch()
+    mp.setattr(pp, "STEM_CACHE_PATH", tmp_path_factory.mktemp("cache") / "stem_cache_uji.json")
+    yield
+    mp.undo()
