@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="topbar"><a href="{{ url_for('index') }}">📰 Pencari Berita STKI</a></header>
+  <header class="topbar"><a href="{{ url_for('index') }}">📰 Pencari Berita STKI</a> <span class="navlinks"><a href="{{ url_for('tanya') }}">Tanya Berita</a></span></header>
   <main class="container">{% block content %}{% endblock %}</main>
   <footer class="footer">Tugas Akhir Sistem Temu Kembali Informasi · TF-IDF &amp; Cosine Similarity</footer>
 </body>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Tanya Berita - Pencari Berita STKI{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Tanya Berita</h1>
+  <p class="muted">Jawaban berupa kalimat asli dari artikel, lengkap dengan sumbernya. Bila artikel tidak memuat jawabannya, sistem menolak menjawab.</p>
+  <form action="{{ url_for('tanya') }}" method="get" class="search-form">
+    <input type="text" name="q" value="{{ pertanyaan }}" placeholder="Contoh: berapa sabu yang disita polisi di Riau" autofocus>
+    <button type="submit">Tanya</button>
+  </form>
+</section>
+
+{% if dipotong %}<p class="muted">Pertanyaan dipotong menjadi 300 karakter.</p>{% endif %}
+
+{% if hasil %}
+  {% if hasil.ditolak %}
+    <article class="result refusal">
+      <h2>Tidak dapat dijawab dari artikel yang tersedia</h2>
+      <p>{{ hasil.alasan }}</p>
+    </article>
+  {% else %}
+    {% if hasil.zona == 'ragu' %}
+      <p class="warning">Bukti terbatas. Periksa sumber sebelum memakai jawaban ini.</p>
+    {% endif %}
+    <article class="result">
+      <h2>Jawaban</h2>
+      {% for b in hasil.jawaban %}
+        <p>[{{ b.nomor }}] {{ b.kalimat }}</p>
+      {% endfor %}
+    </article>
+  {% endif %}
+
+  <h3>Sumber</h3>
+  {% for s in hasil.sumber %}
+  <article class="result">
+    <div class="meta">[{{ s.nomor }}] {{ s.sumber|upper }} · {{ s.waktu }}</div>
+    <h2><a href="{{ url_for('document', doc_id=s.id) }}">{{ s.judul }}</a></h2>
+    <div class="meta"><a href="{{ s.link }}" target="_blank" rel="noopener">Artikel asli ↗</a> · skor {{ s.skor }}</div>
+  </article>
+  {% endfor %}
+{% endif %}
+{% endblock %}

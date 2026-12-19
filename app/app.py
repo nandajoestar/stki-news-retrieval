@@ -1,14 +1,17 @@
-"""Aplikasi web Flask untuk mesin pencari berita.
+"""Aplikasi web Flask untuk mesin pencari berita dan fitur Tanya Berita.
 
 Jalankan dari root proyek:  python -m app.app
 """
 from flask import Flask, abort, jsonify, render_template, request
 
 from src.config import TOP_K
+from src.rag import TanyaBerita
 from src.search_engine import SearchEngine
 
 app = Flask(__name__)
 _engine = None
+_tanya = None
+PANJANG_MAKS = 300   # karakter; pertanyaan lebih panjang dipotong (rancangan bagian 4, poin 5)
 
 
 def get_engine() -> SearchEngine:
@@ -17,6 +20,22 @@ def get_engine() -> SearchEngine:
     if _engine is None:
         _engine = SearchEngine.load_or_build()
     return _engine
+
+
+def get_tanya() -> TanyaBerita:
+    """Fitur Tanya Berita dengan ambang yang sudah dikunci (data/rag_ambang.json). Mode ekstraktif."""
+    global _tanya
+    if _tanya is None:
+        _tanya = TanyaBerita(get_engine())
+    return _tanya
+
+
+def _ambil_pertanyaan():
+    """Mengembalikan (pertanyaan, dipotong). Input kosong menghasilkan ('', False)."""
+    mentah = request.args.get("q", "").strip()
+    if len(mentah) > PANJANG_MAKS:
+        return mentah[:PANJANG_MAKS], True
+    return mentah, False
 
 
 @app.route("/")
@@ -29,6 +48,25 @@ def search():
     query = request.args.get("q", "").strip()
     results = get_engine().search(query, top_k=TOP_K) if query else []
     return render_template("results.html", query=query, results=results)
+
+
+@app.route("/tanya")
+def tanya():
+    pertanyaan, dipotong = _ambil_pertanyaan()
+    hasil = get_tanya().jawab(pertanyaan) if pertanyaan else None
+    return render_template("tanya.html", pertanyaan=pertanyaan, hasil=hasil, dipotong=dipotong)
+
+
+@app.route("/api/tanya")
+def api_tanya():
+    pertanyaan, dipotong = _ambil_pertanyaan()
+    if not pertanyaan:
+        return jsonify({"pertanyaan": "", "dipotong": False, "ditolak": True, "zona": None,
+                        "alasan": "Pertanyaan kosong.", "jawaban": [], "sumber": [], "mode": "ekstraktif"})
+    h = get_tanya().jawab(pertanyaan)
+    return jsonify({"pertanyaan": pertanyaan, "dipotong": dipotong, "ditolak": h.ditolak, "zona": h.zona,
+                    "alasan": h.alasan, "catatan": h.catatan, "jawaban": h.jawaban, "sumber": h.sumber,
+                    "mode": h.mode})
 
 
 @app.route("/document/<int:doc_id>")
