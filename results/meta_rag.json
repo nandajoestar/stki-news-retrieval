@@ -1,0 +1,32 @@
+{
+  "sinyal_utama": "cakupan_berbobot",
+  "ambang": {
+    "cakupan_berbobot": {
+      "t_lo": 0.6978,
+      "t_hi": 0.6978,
+      "terpisah": true
+    },
+    "cakupan": {
+      "t_lo": 0.75,
+      "t_hi": 0.75,
+      "terpisah": false
+    },
+    "skor_top1": {
+      "t_lo": 0.1821,
+      "t_hi": 0.1821,
+      "terpisah": true
+    }
+  },
+  "hipotesis": {
+    "H1_penolakan_keliru_maks_3_dari_37": true,
+    "H2_penolakan_benar_ketat_min_9_dari_15": true,
+    "H3_kutipan_valid_100_persen": true,
+    "H4_nilai_manual": "menunggu penilaian manual"
+  },
+  "latensi_ms": {
+    "rata": 2.24,
+    "p95": 3.43
+  },
+  "n_dijawab": 38,
+  "n_ditolak": 14
+}
