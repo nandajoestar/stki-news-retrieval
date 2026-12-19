@@ -104,3 +104,11 @@ python -m src.eksperimen_rag          # evaluasi penuh, hasil ke results/rag_*.c
 ```
 
 `--kalibrasi` hanya dijalankan saat menyiapkan rancangan ini dan tidak boleh dijalankan ulang setelah data latihan dikunci.
+
+## Catatan Koreksi (bertanggal, teks di atas tidak dihapus)
+
+**Koreksi 1 (dicatat setelah evaluasi dijalankan, tanpa mengubah ambang atau hipotesis).** Bagian 5 menyatakan bahwa nilai sinyal gerbang untuk Q38 sampai Q40 belum pernah dihitung sebelum penguncian. Pernyataan itu tidak tepat untuk cakupan tanpa bobot: nilainya (Q38 0,667; Q39 0,500; Q40 0,500) sudah disebut dalam sesi pengerjaan sebelum rancangan ini dikunci. Nilai sinyal utama `cakupan_berbobot` untuk ketiganya (0,526; 0,358; 0,500) tidak dapat dipastikan pernah dilaporkan sebelum penguncian. Angka evaluasi tetap berasal dari `results/rag_sinyal_uji.csv`.
+
+**Koreksi 2.** Pada bagian 6, H1 "3 dari 37 (sekitar 10%)" seharusnya sekitar 8% (3/37 = 8,1%). Batas 3 dari 37 tidak berubah.
+
+**Koreksi 3 (informasi, bukan perubahan hipotesis).** Dua pertanyaan luar korpus berada tipis di bawah ambang: U03 (0,6970) dan U12 (0,6973) terhadap ambang 0,6978, dan satu pertanyaan luar korpus lolos gerbang: U06 "daftar nominasi Grammy Awards" (0,7042, zona cukup). Kata *Grammy* absen dari korpus, tetapi *nominasi* dan *award* ada, sehingga cakupan berbobotnya tinggi. Ini kasus yang sama dengan keterbatasan di bagian 9 dan dilaporkan sebagai satu kesalahan penolakan dari 15.

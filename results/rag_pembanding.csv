@@ -1,0 +1,11 @@
+kategori,metrik,nilai,catatan
+gerbang,AUC cakupan_berbobot,1.0,peluang sinyal pertanyaan berjawaban lebih tinggi dari luar korpus
+gerbang,penolakan benar longgar cakupan_berbobot,14 dari 15,zona kurang atau ragu
+gerbang,AUC cakupan,0.9964,peluang sinyal pertanyaan berjawaban lebih tinggi dari luar korpus
+gerbang,penolakan benar longgar cakupan,11 dari 15,zona kurang atau ragu
+gerbang,AUC skor_top1,0.9081,peluang sinyal pertanyaan berjawaban lebih tinggi dari luar korpus
+gerbang,penolakan benar longgar skor_top1,13 dari 15,zona kurang atau ragu
+tanpa gerbang,penolakan benar,0 dari 15,"selalu menjawab; nol secara definisi, hanya sebagai pembanding"
+tanpa gerbang,pertanyaan berjawaban dijawab,37 dari 37,pembanding untuk penolakan keliru
+retrieval,artikel target di 3 teratas (query peristiwa),18 dari 18,dihitung dari ranking gabungan 5 artikel teratas
+waktu,latensi per pertanyaan (ms),"rata 2.24, p95 3.43","mode ekstraktif, tanpa LLM, pada laptop pengembang"
