@@ -1,0 +1,53 @@
+id,kelompok,asal,pertanyaan,cakupan_berbobot,cakupan,skor_top1,zona_cakupan_berbobot,zona_cakupan,zona_skor_top1,target_di_top3
+Q01,jawab,queries.csv,"polisi di Riau gagalkan penyelundupan puluhan kilo sabu, dua pengantarnya diamankan",0.7386243453073715,0.7777777777777778,0.21464557642457177,cukup,cukup,cukup,True
+Q02,jawab,queries.csv,pengalihan arus kendaraan di kawasan Monas saat demonstrasi mendukung Palestina hari Minggu,0.8769749610344666,0.8888888888888888,0.2894158115217912,cukup,cukup,cukup,True
+Q03,jawab,queries.csv,pendapat Greysia Polii mengenai kaderisasi pebulutangkis ganda putri tanah air,0.8603390255361542,0.8888888888888888,0.26378915983489387,cukup,cukup,cukup,True
+Q04,jawab,queries.csv,mantan presiden hadiri pernikahan kepala daerah Tegal di Sukoharjo,1.0,1.0,0.25223552585598163,cukup,cukup,cukup,True
+Q05,jawab,queries.csv,pengacara Lokataru ungkap dugaan intimidasi saat polisi menangkap Delpedro,1.0,1.0,0.33717609024563405,cukup,cukup,cukup,True
+Q06,jawab,queries.csv,alasan karangan bunga kritik harga rokok murah dikirim ke kediaman presiden,1.0,1.0,0.3680548289166855,cukup,cukup,cukup,True
+Q07,jawab,queries.csv,tanggapan Istana atas siswa di Papua yang berunjuk rasa menolak program makan gratis,0.8961691303106404,0.9,0.3526006255535702,cukup,cukup,cukup,True
+Q08,jawab,queries.csv,makanan gratis ludes dibawa warga pada kampanye akbar cagub Jakarta nomor dua,0.8596888930826037,0.8888888888888888,0.2692194432417985,cukup,cukup,cukup,True
+Q09,jawab,queries.csv,pencuri sepeda motor dihajar warga di Pandeglang saat kunci tertinggal,0.8344032273524539,0.875,0.2890847932713031,cukup,cukup,cukup,True
+Q10,jawab,queries.csv,tanggapan Kemenko Infrastruktur terhadap pengusaha swasta yang enggan mengerjakan proyek pemerintah,0.8845444275908503,0.8888888888888888,0.30075776354951844,cukup,cukup,cukup,True
+Q11,jawab,queries.csv,pujian anggota DPR atas keputusan presiden mengampuni Tom Lembong lewat abolisi,0.7970031040683094,0.8,0.3247954800087343,cukup,cukup,cukup,True
+Q12,jawab,queries.csv,bekas pemimpin Filipina ditahan di bandara Manila lalu dikirim menuju Den Haag atas tuduhan kejahatan perang narkoba,1.0,1.0,0.3264401798202999,cukup,cukup,cukup,True
+Q13,jawab,queries.csv,KPK jadikan pimpinan Kadin Kalimantan Timur tersangka suap perpanjangan izin tambang,1.0,1.0,0.2767867633070435,cukup,cukup,cukup,True
+Q14,jawab,queries.csv,perkembangan kondisi anak kecil korban penganiayaan di Cilincing yang masih dirawat di rumah sakit kepolisian,0.9083147395309488,0.9090909090909091,0.2687773298428633,cukup,cukup,cukup,True
+Q15,jawab,queries.csv,tiga pengunjuk rasa yang sempat dikabarkan hilang ternyata ditahan polisi dan ada yang luka lebam,0.8277402055748239,0.8181818181818182,0.23410984160119197,cukup,cukup,cukup,True
+Q16,jawab,queries.csv,ketum PKB sebut ada pihak dari PBNU yang ingin ikut campur urusan partainya,0.7674864356707359,0.75,0.2742073073555109,cukup,cukup,cukup,True
+Q17,jawab,queries.csv,aktor terlibat penyelundupan vape berisi obat keras dari Malaysia lewat bandara,1.0,1.0,0.35916440826899065,cukup,cukup,cukup,True
+Q18,jawab,queries.csv,pemerintah diminta siaga oleh pimpinan MPR menghadapi dampak pertempuran Iran melawan Israel,0.8302274320305622,0.8181818181818182,0.2324172872574319,cukup,cukup,cukup,True
+Q19,jawab,queries.csv,Bekasi,1.0,1.0,0.22432315114001505,cukup,cukup,cukup,
+Q20,jawab,queries.csv,Kejagung,1.0,1.0,0.1521023598200852,cukup,cukup,kurang,
+Q21,jawab,queries.csv,Bali,1.0,1.0,0.18518529051616334,cukup,cukup,cukup,
+Q22,jawab,queries.csv,Maluku,1.0,1.0,0.17976358074766535,cukup,cukup,kurang,
+Q23,jawab,queries.csv,Penjaringan,1.0,1.0,0.18026526817071292,cukup,cukup,kurang,
+Q24,jawab,queries.csv,Surabaya,1.0,1.0,0.13992474262695942,cukup,cukup,kurang,
+Q25,jawab,queries.csv,Palestina,1.0,1.0,0.2208654655662815,cukup,cukup,cukup,
+Q26,jawab,queries.csv,Gerindra,1.0,1.0,0.1698291416207805,cukup,cukup,kurang,
+Q27,jawab,queries.csv,Senayan,1.0,1.0,0.14896048637410184,cukup,cukup,kurang,
+Q28,jawab,queries.csv,Banten,1.0,1.0,0.18715291364862627,cukup,cukup,cukup,
+Q29,jawab,queries.csv,Jokowi,1.0,1.0,0.18869593303975685,cukup,cukup,cukup,
+Q30,jawab,queries.csv,Gibran,1.0,1.0,0.19641333880635783,cukup,cukup,cukup,
+Q31,jawab,queries.csv,banjir,1.0,1.0,0.17411736053420143,cukup,cukup,kurang,
+Q32,jawab,queries.csv,kasus korupsi,1.0,1.0,0.17358893940767892,cukup,cukup,kurang,
+Q33,jawab,queries.csv,gempa bumi,1.0,1.0,0.2740801523273041,cukup,cukup,cukup,
+Q34,jawab,queries.csv,peredaran narkoba,1.0,1.0,0.21805526772367723,cukup,cukup,cukup,
+Q35,jawab,queries.csv,kecelakaan lalu lintas,1.0,1.0,0.2204685591225308,cukup,cukup,cukup,
+Q36,jawab,queries.csv,kampanye pilkada Jakarta,1.0,1.0,0.23753572153135843,cukup,cukup,cukup,
+Q37,jawab,queries.csv,perang Iran Israel,1.0,1.0,0.44043226204479413,cukup,cukup,cukup,
+Q38,luar_korpus,queries.csv,harga beras naik,0.5263941705599613,0.6666666666666666,0.17603932533323158,kurang,kurang,kurang,
+Q39,luar_korpus,queries.csv,harga bitcoin hari ini,0.35831585423443685,0.5,0.15971983329808087,kurang,kurang,kurang,
+Q40,luar_korpus,queries.csv,satelit dan roket,0.5,0.5,0.2237786186364533,kurang,kurang,cukup,
+U01,luar_korpus,rag_uji_luar_korpus.csv,harga emas Antam hari ini,0.5521460242407518,0.6666666666666666,0.16460952111716098,kurang,kurang,kurang,
+U02,luar_korpus,rag_uji_luar_korpus.csv,prediksi skor Manchester United lawan Chelsea,0.4248844018399114,0.5,0.10729208982687827,kurang,kurang,kurang,
+U03,luar_korpus,rag_uji_luar_korpus.csv,harga tiket konser Coldplay,0.6970086186976978,0.75,0.21784890451699157,kurang,cukup,cukup,
+U04,luar_korpus,rag_uji_luar_korpus.csv,teori relativitas Einstein,0.3333333333333333,0.3333333333333333,0.08846922063671783,kurang,kurang,kurang,
+U05,luar_korpus,rag_uji_luar_korpus.csv,cara membuat kue bolu kukus,0.4985704738802815,0.6,0.13106050757274534,kurang,kurang,kurang,
+U06,luar_korpus,rag_uji_luar_korpus.csv,daftar nominasi Grammy Awards,0.7041681659401621,0.75,0.13000067608460733,cukup,cukup,kurang,
+U07,luar_korpus,rag_uji_luar_korpus.csv,tinggi Gunung Everest,0.5525948023067903,0.6666666666666666,0.17900745888063796,kurang,kurang,kurang,
+U08,luar_korpus,rag_uji_luar_korpus.csv,cara kerja mesin diesel,0.6470616020934076,0.75,0.10359277575243428,kurang,cukup,kurang,
+U09,luar_korpus,rag_uji_luar_korpus.csv,jadwal sholat hari ini,0.3933041497341957,0.5,0.14543121559791722,kurang,kurang,kurang,
+U10,luar_korpus,rag_uji_luar_korpus.csv,jadwal turnamen tenis Wimbledon,0.4517953147469658,0.5,0.1101140824217993,kurang,kurang,kurang,
+U11,luar_korpus,rag_uji_luar_korpus.csv,fakta menarik tentang dinosaurus,0.5616762124421057,0.6666666666666666,0.12147181611706741,kurang,kurang,kurang,
+U12,luar_korpus,rag_uji_luar_korpus.csv,menu MPASI bayi enam bulan,0.6972620333804723,0.75,0.15657060523688232,kurang,cukup,kurang,

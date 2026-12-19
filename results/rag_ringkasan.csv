@@ -1,0 +1,4 @@
+sinyal,n_jawab,n_luar,penolakan_keliru,ragu_pada_jawab,penolakan_benar_ketat,penolakan_benar_longgar,auc
+cakupan_berbobot,37,15,0,0,14,14,1.0
+cakupan,37,15,0,0,11,11,0.9963963963963964
+skor_top1,37,15,8,0,13,13,0.9081081081081082
