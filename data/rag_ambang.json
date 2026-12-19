@@ -1,0 +1,135 @@
+{
+  "sidik_latihan": "c7a39a40fe14bad64b1ce5edd8f685b1465df3bcb9ecb218e866f6f01e294584",
+  "aturan": "t_lo = nilai terkecil sinyal pada kueri latihan 'jawab' (dibulatkan ke bawah 2 desimal); t_hi = nilai terbesar pada kueri latihan 'luar_korpus' (dibulatkan ke atas 2 desimal). Jika keduanya terpisah bersih, satu ambang di tengah (tanpa zona ragu). Zona: kurang (< t_lo) ditolak; ragu (t_lo sampai t_hi) dijawab dengan peringatan; cukup (> t_hi).",
+  "sinyal": {
+    "cakupan_berbobot": {
+      "t_lo": 0.6978,
+      "t_hi": 0.6978,
+      "terpisah": true
+    },
+    "cakupan": {
+      "t_lo": 0.75,
+      "t_hi": 0.75,
+      "terpisah": false
+    },
+    "skor_top1": {
+      "t_lo": 0.1821,
+      "t_hi": 0.1821,
+      "terpisah": true
+    }
+  },
+  "nilai_latihan": [
+    {
+      "id": "D01",
+      "tipe": "jawab",
+      "cakupan_berbobot": 1.0,
+      "cakupan": 1.0,
+      "skor_top1": 0.3109
+    },
+    {
+      "id": "D02",
+      "tipe": "jawab",
+      "cakupan_berbobot": 0.9038,
+      "cakupan": 0.9,
+      "skor_top1": 0.1832
+    },
+    {
+      "id": "D03",
+      "tipe": "jawab",
+      "cakupan_berbobot": 1.0,
+      "cakupan": 1.0,
+      "skor_top1": 0.2825
+    },
+    {
+      "id": "D04",
+      "tipe": "jawab",
+      "cakupan_berbobot": 0.7174,
+      "cakupan": 0.75,
+      "skor_top1": 0.3373
+    },
+    {
+      "id": "D05",
+      "tipe": "jawab",
+      "cakupan_berbobot": 1.0,
+      "cakupan": 1.0,
+      "skor_top1": 0.3065
+    },
+    {
+      "id": "D06",
+      "tipe": "jawab",
+      "cakupan_berbobot": 0.9149,
+      "cakupan": 0.9091,
+      "skor_top1": 0.2419
+    },
+    {
+      "id": "D07",
+      "tipe": "jawab",
+      "cakupan_berbobot": 0.8605,
+      "cakupan": 0.8571,
+      "skor_top1": 0.2097
+    },
+    {
+      "id": "D08",
+      "tipe": "jawab",
+      "cakupan_berbobot": 0.8846,
+      "cakupan": 0.875,
+      "skor_top1": 0.3098
+    },
+    {
+      "id": "O01",
+      "tipe": "luar_korpus",
+      "cakupan_berbobot": 0.4752,
+      "cakupan": 0.5,
+      "skor_top1": 0.1234
+    },
+    {
+      "id": "O02",
+      "tipe": "luar_korpus",
+      "cakupan_berbobot": 0.661,
+      "cakupan": 0.75,
+      "skor_top1": 0.1067
+    },
+    {
+      "id": "O03",
+      "tipe": "luar_korpus",
+      "cakupan_berbobot": 0.4536,
+      "cakupan": 0.5,
+      "skor_top1": 0.1809
+    },
+    {
+      "id": "O04",
+      "tipe": "luar_korpus",
+      "cakupan_berbobot": 0.6172,
+      "cakupan": 0.75,
+      "skor_top1": 0.1257
+    },
+    {
+      "id": "O05",
+      "tipe": "luar_korpus",
+      "cakupan_berbobot": 0.6782,
+      "cakupan": 0.75,
+      "skor_top1": 0.1279
+    },
+    {
+      "id": "O06",
+      "tipe": "luar_korpus",
+      "cakupan_berbobot": 0.4833,
+      "cakupan": 0.5,
+      "skor_top1": 0.1166
+    },
+    {
+      "id": "O07",
+      "tipe": "luar_korpus",
+      "cakupan_berbobot": 0.5799,
+      "cakupan": 0.75,
+      "skor_top1": 0.1768
+    },
+    {
+      "id": "O08",
+      "tipe": "luar_korpus",
+      "cakupan_berbobot": 0.6339,
+      "cakupan": 0.75,
+      "skor_top1": 0.0861
+    }
+  ]
+}

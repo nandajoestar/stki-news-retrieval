@@ -1,0 +1,17 @@
+id,tipe,pertanyaan,target_id,kata_kunci_absen,catatan
+D01,jawab,Apa yang diketahui tentang kematian aktris peraih Oscar Diane Keaton?,11,,kueri latihan jawaban ada di korpus
+D02,jawab,Apa alasan prajurit Angkatan Laut menembak pemilik usaha penyewaan mobil?,47,,
+D03,jawab,pasar tumpah Bogor,49,,kueri pendek
+D04,jawab,Apa penyebab ikan mati massal di perairan Toba menurut otoritas kualitas air?,208,,
+D05,jawab,emisi gas Medco Grissik,253,,kueri pendek
+D06,jawab,Bagaimana kondisi terbaru pria yang dulu viral merawat ibunya di rumah besar tanpa listrik?,280,,
+D07,jawab,Apa tantangan keuangan negara yang akan dihadapi pemerintahan Prabowo?,405,,
+D08,jawab,Siapa anggota kepolisian dari Riau yang juara karate internasional di Malaysia?,479,,
+O01,luar_korpus,resep rendang sapi yang empuk,,rendang,topik tidak ada di korpus
+O02,luar_korpus,jadwal gerhana matahari berikutnya,,gerhana,
+O03,luar_korpus,sinopsis film Avengers Doomsday,,avengers,
+O04,luar_korpus,cara menurunkan kolesterol secara alami,,kolesterol,
+O05,luar_korpus,hasil balapan Formula 1 di Monza,,monza,
+O06,luar_korpus,resep pempek palembang yang kenyal,,pempek,
+O07,luar_korpus,jumlah penduduk kota Canberra,,canberra,
+O08,luar_korpus,cara belajar piano untuk pemula,,piano,

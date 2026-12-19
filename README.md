@@ -10,6 +10,9 @@ stki-final-project/
 │   ├── processed/indonesia_news_clean.csv   # Dataset berita (500 artikel: Kompas, Tempo, Detik)
 │   ├── queries.csv                          # 40 query uji + kunci relevansi (Tahap 3, terkunci)
 │   ├── query_folds.csv                      # Pembagian 5 lipatan validasi silang (Tahap 5)
+│   ├── rag_latihan.csv                      # 16 kueri latihan untuk kalibrasi gerbang RAG (Tahap 7)
+│   ├── rag_uji_luar_korpus.csv              # 12 pertanyaan luar korpus untuk uji RAG (terkunci)
+│   ├── rag_ambang.json                      # Ambang gerbang hasil kalibrasi (terkunci)
 │   └── index/                               # stem_cache.json (di-commit agar build cepat); indeks .pkl dibuat otomatis, tidak di-commit
 ├── src/                                     # Inti algoritma STKI
 │   ├── config.py                            # Path & parameter
@@ -21,12 +24,15 @@ stki-final-project/
 │   ├── bm25.py                              # BM25 (pembanding TF-IDF)
 │   ├── metrics.py                           # Metrik evaluasi (AP, nDCG, RR, dst.)
 │   ├── eksperimen.py                        # Eksperimen Tahap 5 (validasi silang, statistik)
-│   └── eksperimen_lanjutan.py               # Analisis lanjutan Tahap 6 (post-hoc, eksploratif)
+│   ├── eksperimen_lanjutan.py               # Analisis lanjutan Tahap 6 (post-hoc, eksploratif)
+│   ├── rag.py                               # RAG ekstraktif berbukti dengan gerbang kecukupan bukti (Tahap 7)
+│   ├── check_rag_data.py                    # Pemeriksa data latihan dan uji RAG
+│   └── eksperimen_rag.py                    # Kalibrasi dan evaluasi RAG (Tahap 7)
 ├── app/                                     # Aplikasi web Flask
 │   ├── app.py                               # Routing (/, /search, /document/<id>, /api/search)
 │   ├── templates/                           # base, index, results, document
 │   └── static/style.css
-├── tests/                                   # Uji otomatis (pytest): test_search.py, test_tfidf.py, test_queries.py, test_metrics.py, test_bm25.py, test_eksperimen.py, test_lanjutan.py
+├── tests/                                   # Uji otomatis (pytest): test_search.py, test_tfidf.py, test_queries.py, test_metrics.py, test_bm25.py, test_eksperimen.py, test_lanjutan.py, test_rag.py
 ├── notebooks/
 │   ├── 01_eda.ipynb                         # Tahap 1: Exploratory Data Analysis lengkap (17 bagian)
 │   ├── 02_preprocessing.ipynb               # Tahap 2: peragaan, uji, dan analisis preprocessing
@@ -38,7 +44,8 @@ stki-final-project/
 │   ├── arsitektur.md                        # Penjelasan alur & rumus
 │   ├── query_uji.md                         # Rancangan 40 query uji
 │   ├── desain_eksperimen.md                 # Rancangan eksperimen Tahap 5 (dikunci sebelum dijalankan)
-│   └── analisis_lanjutan.md                 # Aturan analisis Tahap 6 (post-hoc, eksploratif)
+│   ├── analisis_lanjutan.md                 # Aturan analisis Tahap 6 (post-hoc, eksploratif)
+│   └── desain_rag.md                        # Rancangan RAG Tahap 7 (dikunci sebelum evaluasi)
 ├── weekly_log.md                            # Catatan progres per tahap
 ├── requirements.txt
 └── README.md
@@ -94,8 +101,9 @@ Catatan progres tiap tahap (tanggal, rincian pekerjaan, temuan, dan keterbatasan
 | 4 | TF-IDF, cosine similarity, dan ranking | Selesai |
 | 5 | Eksperimen | Selesai |
 | 6 | Analisis kegagalan dan ekspor indeks/model | Selesai |
-| 7 | Aplikasi web Flask dan finalisasi repositori | Berikutnya |
-| 8 | Laporan akhir dan demo | Belum |
+| 7 | RAG ekstraktif berbukti dengan gerbang kecukupan bukti (CRAG-inspired) | Sedang dikerjakan (rancangan terkunci) |
+| 8 | Aplikasi web Flask (termasuk fitur Tanya Berita) dan finalisasi repositori | Belum |
+| 9 | Laporan akhir dan demo | Belum |
 
 ## Catatan Dataset
 
