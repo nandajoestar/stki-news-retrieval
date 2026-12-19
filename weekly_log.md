@@ -260,3 +260,32 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 - H4 dinilai satu penilai. Q11 dan Q17 adalah kasus batas; jika salah satunya turun menjadi 1, H4 gagal. Hasil ini dilaporkan apa adanya.
 - Mode LLM dan dense embedding tidak dievaluasi pada tahap ini.
 
+---
+
+## Tahap 8: Aplikasi Web dan Fitur Tanya Berita
+
+**Tanggal:** 20 Des  
+**Target:** Menambahkan fitur Tanya Berita ke aplikasi web tanpa mengubah mesin produksi atau ambang RAG yang sudah dikunci.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Rancangan dikunci sebelum kode.** `docs/desain_aplikasi.md` (commit terpisah, sebelum kode). Memuat rute, perilaku yang harus dipenuhi, dan tujuh pengujian T1 sampai T7.
+2. **Rute baru.** `/tanya` (halaman) dan `/api/tanya` (JSON), keduanya memakai `TanyaBerita` di `src/rag.py` dengan ambang dari `data/rag_ambang.json`, mode ekstraktif.
+3. **Halaman dan navigasi.** `app/templates/tanya.html` menampilkan jawaban dengan nomor kutipan, sumber dengan tautan ke artikel asli dan halaman detail, serta penolakan dengan alasannya. Tautan "Tanya Berita" ditambahkan di bilah atas.
+4. **Pengujian.** `tests/test_app.py` memuat tujuh pengujian sesuai rancangan. Total 73 tes lulus.
+5. **Pengecekan manual.** Halaman pencarian diuji di browser dengan kueri "banjir jakarta" dan menampilkan 10 hasil dengan skor dan tag.
+
+### Temuan Penting
+
+- Semua rute lama tetap berperilaku sama (T1 lulus). Mesin produksi dan ambang tidak berubah.
+- Jawaban dan penolakan dihasilkan oleh logika yang sama dengan evaluasi Tahap 7, sehingga kualitasnya tidak dinilai ulang di tahap ini.
+- Format tanggal sumber berbeda antar portal (Kompas dan Detik). Ini belum diseragamkan di tampilan.
+
+### Catatan dan Keterbatasan
+
+- Tiga pengujian (T2, T3, T4) awalnya memeriksa kata "Jawaban" yang juga muncul di kalimat penjelasan halaman. Pemeriksaannya diperbaiki menjadi judul bagian, dan koreksi ini tercatat di `docs/desain_aplikasi.md`. Kriteria tidak berubah.
+- Mode LLM dan dense embedding tidak diaktifkan di aplikasi.
+- Notebook dokumentasi untuk tahap 8 tidak dibuat; bukti tahap ini adalah pengujian otomatis dan pengecekan browser.
+
+
