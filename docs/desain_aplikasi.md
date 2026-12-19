@@ -59,3 +59,5 @@ Tes otomatis di `tests/test_app.py` mengulang T1 sampai T7. Tes memakai indeks p
 - Jika ada perilaku yang tidak sesuai rancangan, diperbaiki di kode dan dicatat, bukan rancangannya diubah diam-diam.
 
 ## Catatan Koreksi
+
+**Koreksi 1 (dicatat setelah kode dibuat, sebelum evaluasi apa pun).** Tes T2 dan T3 pada rancangan ini memeriksa kata "Jawaban" di seluruh halaman. Kata itu juga muncul di kalimat penjelasan halaman, sehingga pemeriksaan itu keliru (menghasilkan gagal padahal perilakunya benar). Tes diubah untuk memeriksa judul bagian `<h2>Jawaban</h2>` dan `<h3>Sumber</h3>`. Kriteria T2 dan T3 tidak berubah.
