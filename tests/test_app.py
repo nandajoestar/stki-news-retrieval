@@ -26,7 +26,7 @@ def test_t2_tanya_without_question_shows_form_only(client):
 
 def test_t3_answerable_question_has_citation_and_matching_source(client):
     html = client.get("/tanya?q=polisi+di+Riau+sabu").get_data(as_text=True)
-    assert "<h2>Jawaban</h2>" in html and "[1]" in html and "<h3>Sumber</h3>" in html
+    assert "<h2>Jawaban</h2>" in html and "[1]" in html and "<h3>Sumber jawaban</h3>" in html
 
 
 def test_t4_out_of_corpus_question_is_refused(client):
@@ -53,3 +53,14 @@ def test_t6_long_input_is_truncated(client):
 def test_t7_html_in_input_is_escaped(client):
     html = client.get("/tanya", query_string={"q": "<script>x</script>"}).get_data(as_text=True)
     assert "<script>x</script>" not in html and "&lt;script&gt;" in html
+
+
+def test_t8_cited_sources_separated_from_other_similar_articles(client):
+    html = client.get("/tanya?q=polisi+di+Riau+sabu").get_data(as_text=True)
+    assert "<h3>Sumber jawaban</h3>" in html and "<h3>Artikel lain yang mirip</h3>" in html
+    bagian_jawaban = html.split("<h3>Sumber jawaban</h3>")[1].split("<h3>Artikel lain yang mirip</h3>")[0]
+    bagian_lain = html.split("<h3>Artikel lain yang mirip</h3>")[1]
+    assert "[1] " in bagian_jawaban and "[1] " not in bagian_lain
+    j = client.get("/api/tanya?q=polisi+di+Riau+sabu").get_json()
+    dikutip = {b["nomor"] for b in j["jawaban"]}
+    assert all(s["dikutip"] == (s["nomor"] in dikutip) for s in j["sumber"])
