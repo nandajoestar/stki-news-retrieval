@@ -64,8 +64,10 @@ def api_tanya():
         return jsonify({"pertanyaan": "", "dipotong": False, "ditolak": True, "zona": None,
                         "alasan": "Pertanyaan kosong.", "jawaban": [], "sumber": [], "mode": "ekstraktif"})
     h = get_tanya().jawab(pertanyaan)
+    dikutip = {b["nomor"] for b in h.jawaban}
+    sumber = [dict(s, dikutip=s["nomor"] in dikutip) for s in h.sumber]
     return jsonify({"pertanyaan": pertanyaan, "dipotong": dipotong, "ditolak": h.ditolak, "zona": h.zona,
-                    "alasan": h.alasan, "catatan": h.catatan, "jawaban": h.jawaban, "sumber": h.sumber,
+                    "alasan": h.alasan, "catatan": h.catatan, "jawaban": h.jawaban, "sumber": sumber,
                     "mode": h.mode})
 
 

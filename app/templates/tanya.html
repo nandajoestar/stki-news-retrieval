@@ -30,8 +30,21 @@
     </article>
   {% endif %}
 
-  <h3>Sumber</h3>
-  {% for s in hasil.sumber %}
+  {% set dikutip = hasil.jawaban|map(attribute='nomor')|list %}
+  <h3>Sumber jawaban</h3>
+  {% for s in hasil.sumber if s.nomor in dikutip %}
+  <article class="result">
+    <div class="meta">[{{ s.nomor }}] {{ s.sumber|upper }} · {{ s.waktu }}</div>
+    <h2><a href="{{ url_for('document', doc_id=s.id) }}">{{ s.judul }}</a></h2>
+    <div class="meta"><a href="{{ s.link }}" target="_blank" rel="noopener">Artikel asli ↗</a> · skor {{ s.skor }}</div>
+  </article>
+  {% else %}
+  <p class="muted">Tidak ada artikel yang dikutip.</p>
+  {% endfor %}
+
+  <h3>Artikel lain yang mirip</h3>
+  <p class="muted">Artikel ini cocok dengan kata dalam pertanyaan, tetapi tidak dikutip dalam jawaban.</p>
+  {% for s in hasil.sumber if s.nomor not in dikutip %}
   <article class="result">
     <div class="meta">[{{ s.nomor }}] {{ s.sumber|upper }} · {{ s.waktu }}</div>
     <h2><a href="{{ url_for('document', doc_id=s.id) }}">{{ s.judul }}</a></h2>
