@@ -3,6 +3,9 @@
 {% block content %}
 <form action="{{ url_for('search') }}" method="get" class="search-form compact">
   <input type="text" name="q" value="{{ query }}" required>
+  <select name="mode" aria-label="Mode pencarian">
+    {% for m, label in pilihan_mode %}<option value="{{ m }}" {% if m == mode %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
   <button type="submit">Cari</button>
 </form>
 

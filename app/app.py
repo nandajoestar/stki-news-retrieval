@@ -6,6 +6,7 @@ from flask import Flask, abort, jsonify, render_template, request
 
 from src.config import TOP_K
 from src.rag import TanyaBerita
+from src.mode_pencarian import LABEL, MODES, bangun_mode, normalisasi_mode
 from src.search_engine import SearchEngine
 
 app = Flask(__name__)
@@ -46,8 +47,10 @@ def index():
 @app.route("/search")
 def search():
     query = request.args.get("q", "").strip()
-    results = get_engine().search(query, top_k=TOP_K) if query else []
-    return render_template("results.html", query=query, results=results)
+    mode = normalisasi_mode(request.args.get("mode", "dasar"))
+    results = bangun_mode(mode).search(query, top_k=TOP_K) if query else []
+    return render_template("results.html", query=query, results=results, mode=mode,
+                           pilihan_mode=[(m, LABEL[m]) for m in MODES])
 
 
 @app.route("/tanya")
@@ -82,8 +85,9 @@ def document(doc_id):
 @app.route("/api/search")
 def api_search():
     query = request.args.get("q", "").strip()
-    results = get_engine().search(query, top_k=TOP_K) if query else []
-    return jsonify({"query": query, "count": len(results), "results": [
+    mode = normalisasi_mode(request.args.get("mode", "dasar"))
+    results = bangun_mode(mode).search(query, top_k=TOP_K) if query else []
+    return jsonify({"query": query, "mode": mode, "count": len(results), "results": [
         {k: r[k] for k in ("id", "judul", "sumber", "waktu", "link", "score")}
         for r in results]})
 

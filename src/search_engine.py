@@ -11,7 +11,9 @@ from .tfidf import TfidfModel
 
 
 class SearchEngine:
-    def __init__(self, documents: list, model: TfidfModel):
+    def __init__(self, documents: list, model: TfidfModel, praproses=None):
+        # praproses: fungsi teks -> token untuk query. Bawaan: preprocess (mode dasar, seperti produksi).
+        self._praproses = praproses or (lambda teks: preprocess(teks))
         self.documents = documents   # list of dict (judul, waktu, link, isi, ...)
         self.model = model
 
@@ -63,7 +65,7 @@ class SearchEngine:
     def ranking_penuh(self, query: str) -> list:
         """Semua dokumen berskor > 0 sebagai [(doc_id, skor), ...], urut skor menurun.
         Jika skor sama, urut ID naik sehingga hasilnya selalu deterministik."""
-        qvec = self.model.transform_query(preprocess(query))
+        qvec = self.model.transform_query(self._praproses(query))
         if not qvec:
             return []
         scores = self.model.cosine_scores(qvec)
@@ -82,7 +84,7 @@ class SearchEngine:
         """Rincian skor cosine: kontribusi tiap term = bobot query x bobot dokumen.
         Jumlah semua kontribusi sama dengan skor cosine. `kata_asli` memetakan
         term hasil stemming kembali ke kata yang tertulis di artikel."""
-        qvec = self.model.transform_query(preprocess(query))
+        qvec = self.model.transform_query(self._praproses(query))
         dvec = self.model.doc_vectors[doc_id]
         komponen = sorted(((t, qw * dvec[t]) for t, qw in qvec.items() if t in dvec),
                           key=lambda x: -x[1])
