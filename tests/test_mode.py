@@ -41,4 +41,4 @@ def test_t12_unknown_mode_falls_back_to_dasar(client):
 
 def test_t13_search_page_offers_all_three_modes(client):
     html = client.get("/search", query_string={"q": "banjir"}).get_data(as_text=True)
-    assert html.count("<option ") == 3 and "Kata persis" in html and "Bentuk dasar (bawaan)" in html
+    assert html.count("<option ") == 4   # termasuk mode hybrid (docs/desain_aplikasi_dense.md, bagian 6) and "Kata persis" in html and "Bentuk dasar (bawaan)" in html

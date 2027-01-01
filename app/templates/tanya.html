@@ -6,17 +6,24 @@
   <p class="muted">Jawaban berupa kalimat asli dari artikel, lengkap dengan sumbernya. Bila artikel tidak memuat jawabannya, sistem menolak menjawab.</p>
   <form action="{{ url_for('tanya') }}" method="get" class="search-form">
     <input type="text" name="q" value="{{ pertanyaan }}" placeholder="Contoh: berapa sabu yang disita polisi di Riau" autofocus>
+    <select name="mesin" aria-label="Mesin jawaban">
+      <option value="ekstraktif" {% if mesin == 'ekstraktif' %}selected{% endif %}>Ekstraktif (bawaan)</option>
+      <option value="generatif" {% if mesin == 'generatif' %}selected{% endif %}>Generatif, Ollama (eksploratif)</option>
+    </select>
     <button type="submit">Tanya</button>
   </form>
+  {% if mesin == 'generatif' %}<p class="muted">Jawaban generatif memakai Ollama lokal dan bisa memakan 10 sampai 20 detik. Kutipan tidak dijamin lengkap (H6 tidak terpenuhi).</p>{% endif %}
 </section>
 
 {% if dipotong %}<p class="muted">Pertanyaan dipotong menjadi 300 karakter.</p>{% endif %}
+{% if catatan_mesin %}<p class="warning">{{ catatan_mesin }}</p>{% endif %}
 
 {% if hasil %}
   {% if hasil.ditolak %}
     <article class="result refusal">
       <h2>Tidak dapat dijawab dari artikel yang tersedia</h2>
       <p>{{ hasil.alasan }}</p>
+      {% if hasil.catatan %}<p class="muted">{{ hasil.catatan }}</p>{% endif %}
     </article>
   {% else %}
     {% if hasil.zona == 'ragu' %}
@@ -24,32 +31,48 @@
     {% endif %}
     <article class="result">
       <h2>Jawaban</h2>
-      {% for b in hasil.jawaban %}
-        <p>[{{ b.nomor }}] {{ b.kalimat }}</p>
-      {% endfor %}
+      {% if mesin_dipakai == 'generatif' %}
+        <p>{{ hasil.teks }}</p>
+        {% if hasil.catatan %}<p class="muted">{{ hasil.catatan }}</p>{% endif %}
+      {% else %}
+        {% for b in hasil.jawaban %}
+          <p>[{{ b.nomor }}] {{ b.kalimat }}</p>
+        {% endfor %}
+      {% endif %}
     </article>
   {% endif %}
 
-  {% set dikutip = hasil.jawaban|map(attribute='nomor')|list %}
-  <h3>Sumber jawaban</h3>
-  {% for s in hasil.sumber if s.nomor in dikutip %}
-  <article class="result">
-    <div class="meta">[{{ s.nomor }}] {{ s.sumber|upper }} · {{ s.waktu }}</div>
-    <h2><a href="{{ url_for('document', doc_id=s.id) }}">{{ s.judul }}</a></h2>
-    <div class="meta"><a href="{{ s.link }}" target="_blank" rel="noopener">Artikel asli ↗</a> · skor {{ s.skor }}</div>
-  </article>
+  {% if mesin_dipakai == 'generatif' %}
+    <h3>Sumber</h3>
+    {% for s in hasil.sumber %}
+    <article class="result">
+      <div class="meta">[{{ s.nomor }}] {{ s.sumber|upper }} · {{ s.waktu }}</div>
+      <h2><a href="{{ url_for('document', doc_id=s.id) }}">{{ s.judul }}</a></h2>
+      <div class="meta"><a href="{{ s.link }}" target="_blank" rel="noopener">Artikel asli ↗</a> · skor {{ s.skor }}</div>
+    </article>
+    {% endfor %}
   {% else %}
-  <p class="muted">Tidak ada artikel yang dikutip.</p>
-  {% endfor %}
+    {% set dikutip = hasil.jawaban|map(attribute='nomor')|list %}
+    <h3>Sumber jawaban</h3>
+    {% for s in hasil.sumber if s.nomor in dikutip %}
+    <article class="result">
+      <div class="meta">[{{ s.nomor }}] {{ s.sumber|upper }} · {{ s.waktu }}</div>
+      <h2><a href="{{ url_for('document', doc_id=s.id) }}">{{ s.judul }}</a></h2>
+      <div class="meta"><a href="{{ s.link }}" target="_blank" rel="noopener">Artikel asli ↗</a> · skor {{ s.skor }}</div>
+    </article>
+    {% else %}
+    <p class="muted">Tidak ada artikel yang dikutip.</p>
+    {% endfor %}
 
-  <h3>Artikel lain yang mirip</h3>
-  <p class="muted">Artikel ini cocok dengan kata dalam pertanyaan, tetapi tidak dikutip dalam jawaban.</p>
-  {% for s in hasil.sumber if s.nomor not in dikutip %}
-  <article class="result">
-    <div class="meta">[{{ s.nomor }}] {{ s.sumber|upper }} · {{ s.waktu }}</div>
-    <h2><a href="{{ url_for('document', doc_id=s.id) }}">{{ s.judul }}</a></h2>
-    <div class="meta"><a href="{{ s.link }}" target="_blank" rel="noopener">Artikel asli ↗</a> · skor {{ s.skor }}</div>
-  </article>
-  {% endfor %}
+    <h3>Artikel lain yang mirip</h3>
+    <p class="muted">Artikel ini cocok dengan kata dalam pertanyaan, tetapi tidak dikutip dalam jawaban.</p>
+    {% for s in hasil.sumber if s.nomor not in dikutip %}
+    <article class="result">
+      <div class="meta">[{{ s.nomor }}] {{ s.sumber|upper }} · {{ s.waktu }}</div>
+      <h2><a href="{{ url_for('document', doc_id=s.id) }}">{{ s.judul }}</a></h2>
+      <div class="meta"><a href="{{ s.link }}" target="_blank" rel="noopener">Artikel asli ↗</a> · skor {{ s.skor }}</div>
+    </article>
+    {% endfor %}
+  {% endif %}
 {% endif %}
 {% endblock %}

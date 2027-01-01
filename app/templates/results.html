@@ -9,6 +9,11 @@
   <button type="submit">Cari</button>
 </form>
 
+{% if mode == 'hybrid' %}
+  <p class="warning">Mode eksploratif. Pada 40 query uji, mode hybrid tidak lebih baik dari TF-IDF (H5 tidak terpenuhi). Pada 15 query parafrase, mode ini lebih baik.</p>
+{% endif %}
+{% if catatan %}<p class="warning">{{ catatan }}</p>{% endif %}
+
 {% if not query %}
   <p class="muted">Masukkan kata kunci pencarian.</p>
 {% elif results %}
@@ -18,7 +23,7 @@
     <div class="meta">{{ r.sumber|upper }} · {{ r.waktu }}</div>
     <h2><a href="{{ url_for('document', doc_id=r.id) }}">{{ r.judul }}</a></h2>
     <p>{{ r.snippet }}</p>
-    <div class="meta">Skor cosine: <strong>{{ r.score }}</strong>
+    <div class="meta">Skor: <strong>{{ r.score }}</strong>
       {% for t in r.tags[:3] %}<span class="tag">{{ t }}</span>{% endfor %}</div>
   </article>
   {% endfor %}
