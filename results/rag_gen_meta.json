@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5:3b",
+  "suhu": 0,
+  "k_konteks": 5,
+  "n_pertanyaan": 23,
+  "n_dijawab_llm": 16,
+  "h6_kutipan_valid_dari_dijawab": false,
+  "h8_penolakan_benar_dari_3": 3,
+  "h8_terpenuhi": true,
+  "n_mode_gagal": 0
+}
