@@ -1,0 +1,36 @@
+{
+  "h5_selisih_hybrid_minus_e3": {
+    "selisih": -0.008881290096766099,
+    "ci_bawah": -0.02759632808516852,
+    "ci_atas": 0.00647142882841897,
+    "relatif": -0.009159402188693152,
+    "relatif_ci_bawah": -0.028170209459051566,
+    "relatif_ci_atas": 0.006810805113638053,
+    "menang": 5,
+    "kalah": 11,
+    "seri": 21
+  },
+  "h5_terpenuhi": false,
+  "batas_h5": -0.02,
+  "rq7_dense_minus_e3": {
+    "selisih": -0.1419557643194899,
+    "ci_bawah": -0.21349324981947662,
+    "ci_atas": -0.08089397812598281,
+    "relatif": -0.1464010210497436,
+    "relatif_ci_bawah": -0.22116715674116016,
+    "relatif_ci_atas": -0.08332565127373727,
+    "menang": 1,
+    "kalah": 18,
+    "seri": 18
+  },
+  "rata_ap_parafrase": {
+    "DENSE": 0.8356,
+    "E3": 0.7072,
+    "HYBRID": 0.8556
+  },
+  "n_query_40": 37,
+  "n_parafrase": 15,
+  "model": "intfloat/multilingual-e5-small",
+  "k_rrf": 60,
+  "sidik_queries": "70f3fa87206a7488a24fc909b33ad9b9eff038e6eedaceee6c8f485fe5e32256"
+}
