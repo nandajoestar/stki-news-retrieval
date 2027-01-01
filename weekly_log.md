@@ -288,4 +288,39 @@ Catatan progres proyek Mesin Pencari Berita Indonesia (TF-IDF + Cosine Similarit
 - Mode LLM dan dense embedding tidak diaktifkan di aplikasi.
 - Notebook dokumentasi untuk tahap 8 tidak dibuat; bukti tahap ini adalah pengujian otomatis dan pengecekan browser.
 
+## Tahap 9: Dense Embedding, Hybrid, dan RAG Generatif
+
+**Tanggal:** 1 Januari
+**Target:** Menguji apakah dense embedding (multilingual-e5-small), hybrid dengan RRF, dan RAG generatif dengan Ollama (qwen2.5:3b) memberi manfaat dibanding TF-IDF produksi.
+**Status:** Selesai sebagian ✅ (H7 tidak dievaluasi)
+
+### Rincian Pekerjaan
+1. Rancangan dikunci sebelum kode: `docs/desain_mode_pencarian.md` (mode pencarian), `docs/desain_dense_rag.md` (dense, hybrid, dan RAG). Query parafrase dikunci di `data/queries_semantik.csv`.
+2. Modul dense (chunking 180 kata dengan overlap 40, indeks NumPy, RRF k = 60) dengan 11 tes.
+3. Evaluasi retrieval pada 37 query terkunci (H5, RQ7) dan 15 query parafrase (RQ8, eksploratif).
+4. RAG generatif dengan Ollama untuk 23 pertanyaan, dengan pemeriksaan kutipan otomatis dan penolakan.
+5. Mode pencarian `persis`, `dasar`, dan `dasar_lindung` di aplikasi, dengan rancangan terkunci dan tes T9 sampai T13.
+
+### Hasil
+| Hipotesis | Hasil | Status |
+|---|---|---|
+| H5 hybrid tidak lebih buruk dari E3 | selisih −0,009, batas bawah −0,028 (batas −0,02) | Tidak terpenuhi |
+| H6 kutipan valid | 14 dari 16 jawaban; 2 tanpa kutipan (Q03, Q10) | Tidak terpenuhi |
+| H7 klaim didukung konteks | tidak dievaluasi | Dilewati |
+| H8 penolakan benar | 3 dari 3 pertanyaan luar korpus | Terpenuhi |
+
+Hasil eksploratif: dense saja kalah dari E3 (RQ7, −0,142). Pada 15 query parafrase, rata-rata AP hybrid 0,856 dibanding TF-IDF 0,707 (RQ8).
+
+### Temuan
+- Hybrid lebih baik pada query parafrase, tetapi sedikit lebih buruk pada 40 query berbasis kata. Keduanya dilaporkan bersama.
+- 12 dari 16 jawaban RAG hanya berisi penanda kutipan `[1]` tanpa isi. Secara formal kutipannya valid, tetapi ukuran H6 tidak cukup menangkap kelemahan ini.
+- 4 pertanyaan berjawaban (Q02, Q11, Q14, Q31) ditolak LLM padahal artikel relevannya ada di konteks. Penolakan keliru ini tidak diukur sebagai hipotesis.
+- Gerbang RAG cenderung terlalu ketat. Penolakan benar pada luar korpus tidak boleh dibaca sebagai kemampuan mengenali pertanyaan di luar korpus saja.
+
+### Catatan dan Keterbatasan
+- Dense dan hybrid di aplikasi belum dipasang. Aplikasi hanya memakai mode TF-IDF (tiga mode kata) dan Tanya Berita ekstraktif. Ini sengaja dijaga karena H5 tidak terpenuhi.
+- Evaluasi RAG memakai model 3 miliar parameter. Hasilnya bisa berbeda dengan model yang lebih besar.
+- Pertanyaan luar korpus memakai kata kunci yang absen dari korpus, sehingga lebih mudah daripada pertanyaan sungguhan.
+- Penilaian manusia untuk H7 tidak dilakukan karena keterbatasan waktu.
+- Satu penilai untuk semua penilaian manual yang dilakukan.
 
