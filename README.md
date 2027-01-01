@@ -1,110 +1,176 @@
-# Sistem Temu Kembali Informasi (STKI) - Mesin Pencari Berita
+# Mesin Pencari Berita Indonesia
 
-Proyek Tugas Akhir mata kuliah **Sistem Temu Kembali Informasi (STKI)**. Aplikasi web ini adalah mesin pencari artikel berita berbahasa Indonesia yang menerapkan pemrosesan teks, pembobotan **TF-IDF** (implementasi manual), dan pemeringkatan dengan **Cosine Similarity** melalui *inverted index*.
+> Tugas Akhir mata kuliah **Sistem Temu Kembali Informasi (STKI)**.
+> Mesin pencari artikel berita berbahasa Indonesia dengan **TF-IDF + Cosine Similarity** (dibangun manual), pemrosesan bahasa Indonesia (Sastrawi), dan fitur **Tanya Berita** yang menjawab dengan kutipan dari artikel, atau menolak bila buktinya tidak cukup.
 
-## Struktur Direktori
+Proyek ini berjalan di laptop dan dibuka lewat browser. Semua eksperimen direncanakan dan **dikunci lewat commit sebelum dijalankan**, dan hasilnya dilaporkan apa adanya, termasuk yang tidak terpenuhi.
+
+---
+
+## Fitur
+
+| Fitur | Keterangan |
+|---|---|
+| **Pencarian TF-IDF** | Ranking dengan cosine similarity lewat inverted index, 10 hasil teratas dengan cuplikan dan tag |
+| **Tiga mode kata** | *Bentuk dasar* (bawaan), *Kata persis*, dan *Bentuk dasar, nama diri dilindungi* |
+| **Tanya Berita** | Jawaban berupa kalimat asli dari artikel dengan kutipan `[n]`, atau penolakan bila bukti tidak cukup |
+| **Hybrid TF-IDF + dense** *(eksploratif)* | Menggabungkan TF-IDF dengan embedding `multilingual-e5-small` memakai RRF |
+| **Tanya generatif** *(eksploratif)* | Jawaban dari LLM lokal (Ollama `qwen2.5:3b`), dengan cadangan ekstraktif bila Ollama tidak aktif |
+| **API JSON** | `/api/search` dan `/api/tanya` |
+
+---
+
+## 🗂️ Struktur Direktori
 
 ```text
 stki-final-project/
-├── data/
-│   ├── processed/indonesia_news_clean.csv   # Dataset berita (500 artikel: Kompas, Tempo, Detik)
-│   ├── queries.csv                          # 40 query uji + kunci relevansi (Tahap 3, terkunci)
-│   ├── query_folds.csv                      # Pembagian 5 lipatan validasi silang (Tahap 5)
-│   ├── rag_latihan.csv                      # 16 kueri latihan untuk kalibrasi gerbang RAG (Tahap 7)
-│   ├── rag_uji_luar_korpus.csv              # 12 pertanyaan luar korpus untuk uji RAG (terkunci)
-│   ├── rag_ambang.json                      # Ambang gerbang hasil kalibrasi (terkunci)
-│   └── index/                               # stem_cache.json (di-commit agar build cepat); indeks .pkl dibuat otomatis, tidak di-commit
-├── src/                                     # Inti algoritma STKI
-│   ├── config.py                            # Path & parameter
-│   ├── preprocessing.py                     # Cleaning, case folding, tokenizing, stopword, stemming
-│   ├── tfidf.py                             # TF, IDF, vektor ternormalisasi, inverted index, cosine
-│   ├── search_engine.py                     # Build/load indeks, ranking, peringkat, penjelasan skor, snippet
-│   ├── build_index.py                       # Skrip membangun indeks
-│   ├── check_queries.py                     # Pemeriksa otomatis query uji
-│   ├── bm25.py                              # BM25 (pembanding TF-IDF)
-│   ├── metrics.py                           # Metrik evaluasi (AP, nDCG, RR, dst.)
-│   ├── eksperimen.py                        # Eksperimen Tahap 5 (validasi silang, statistik)
-│   ├── eksperimen_lanjutan.py               # Analisis lanjutan Tahap 6 (post-hoc, eksploratif)
-│   ├── rag.py                               # RAG ekstraktif berbukti dengan gerbang kecukupan bukti (Tahap 7)
-│   ├── check_rag_data.py                    # Pemeriksa data latihan dan uji RAG
-│   └── eksperimen_rag.py                    # Kalibrasi dan evaluasi RAG (Tahap 7)
-├── app/                                     # Aplikasi web Flask
-│   ├── app.py                               # Routing (/, /search, /document/<id>, /api/search)
-│   ├── templates/                           # base, index, results, document
+├── app/                        # Aplikasi web Flask
+│   ├── app.py                  # Rute /, /search, /tanya, /document, dan API
+│   ├── templates/              # base, index, results, tanya, document
 │   └── static/style.css
-├── tests/                                   # Uji otomatis (pytest): test_search.py, test_tfidf.py, test_queries.py, test_metrics.py, test_bm25.py, test_eksperimen.py, test_lanjutan.py, test_rag.py
-├── notebooks/
-│   ├── 01_eda.ipynb                         # Tahap 1: Exploratory Data Analysis lengkap (17 bagian)
-│   ├── 02_preprocessing.ipynb               # Tahap 2: peragaan, uji, dan analisis preprocessing
-│   ├── 03_tfidf_cosine.ipynb                # Tahap 4: verifikasi TF-IDF, cosine, dan ranking
-│   ├── 04_evaluasi.ipynb                    # Tahap 5: hasil eksperimen dan analisisnya
-│   └── 05_analisis_kegagalan.ipynb          # Tahap 6: analisis kegagalan dan perbaikan yang diusulkan
-├── results/                                 # Hasil eksperimen Tahap 5 (CSV, dihasilkan src.eksperimen)
-├── docs/
-│   ├── arsitektur.md                        # Penjelasan alur & rumus
-│   ├── query_uji.md                         # Rancangan 40 query uji
-│   ├── desain_eksperimen.md                 # Rancangan eksperimen Tahap 5 (dikunci sebelum dijalankan)
-│   ├── analisis_lanjutan.md                 # Aturan analisis Tahap 6 (post-hoc, eksploratif)
-│   └── desain_rag.md                        # Rancangan RAG Tahap 7 (dikunci sebelum evaluasi)
-├── weekly_log.md                            # Catatan progres per tahap
+├── src/                        # Inti sistem dan eksperimen
+│   ├── preprocessing.py        # Cleaning, stopword, stemming Sastrawi
+│   ├── tfidf.py                # TF-IDF manual dan inverted index
+│   ├── search_engine.py        # Indeks, ranking, penjelasan skor
+│   ├── mode_pencarian.py       # Tiga mode kata
+│   ├── bm25.py, metrics.py     # Pembanding BM25 dan metrik evaluasi
+│   ├── eksperimen.py           # Eksperimen tahap 5 (validasi silang, statistik)
+│   ├── eksperimen_lanjutan.py  # Analisis kegagalan tahap 6 (eksploratif)
+│   ├── rag.py                  # Tanya Berita ekstraktif dan gerbang bukti
+│   ├── eksperimen_rag.py       # Kalibrasi dan evaluasi RAG tahap 7
+│   ├── rag_pembanding.py       # Pembanding tahap 7 (eksploratif)
+│   ├── dense.py                # Chunking, embedding E5, indeks NumPy, RRF
+│   ├── hybrid_eval.py          # Evaluasi H5 dan RQ7 dan RQ8
+│   ├── rag_generatif.py        # RAG generatif dengan Ollama
+│   └── rag_generatif_run.py    # Runner 23 pertanyaan RAG generatif
+├── data/
+│   ├── processed/indonesia_news_clean.csv  # 500 artikel (Kompas, Tempo, Detik)
+│   ├── queries.csv             # 40 query uji terkunci
+│   ├── queries_semantik.csv    # 15 query parafrase terkunci
+│   ├── query_folds.csv         # Lipatan validasi silang
+│   ├── rag_latihan.csv, rag_uji_luar_korpus.csv, rag_ambang.json
+│   └── index/                  # stem_cache.json (di-commit); indeks lain tidak di-commit
+├── notebooks/                  # 01 EDA, 02 preprocessing, 03 TF-IDF, 04 evaluasi,
+│                               # 05 analisis kegagalan, 06 evaluasi RAG
+├── results/                    # Hasil eksperimen (CSV dan JSON)
+├── docs/                       # Rancangan terkunci dan catatan metodologi
+├── tests/                      # Uji otomatis (pytest)
+├── weekly_log.md               # Catatan progres per tahap
 ├── requirements.txt
 └── README.md
 ```
 
+---
+
 ## Cara Menjalankan
 
-```bash
-# 1. Buat virtual environment (opsional tapi disarankan)
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS/Linux
+Semua perintah dijalankan dari **folder proyek**.
 
-# 2. Pasang dependensi
+```bash
+# 1. Pasang dependensi
 pip install -r requirements.txt
 
-# 3. (Opsional) Eksplorasi data dan peragaan preprocessing
-jupyter notebook notebooks/01_eda.ipynb
-jupyter notebook notebooks/02_preprocessing.ipynb
-jupyter notebook notebooks/03_tfidf_cosine.ipynb
-jupyter notebook notebooks/04_evaluasi.ipynb
-jupyter notebook notebooks/05_analisis_kegagalan.ipynb
-
-# 4. Bangun indeks. Proses pertama lambat karena stemming Sastrawi,
-#    hasil stemming di-cache sehingga build berikutnya cepat.
+# 2. Bangun indeks (cepat, karena cache stemming sudah ada)
 python -m src.build_index
 
-# 5. Jalankan web (indeks dibangun otomatis bila belum ada)
+# 3. Jalankan aplikasi
 python -m app.app              # buka http://127.0.0.1:5000
 
-# 6. Jalankan pengujian
+# 4. Jalankan seluruh pengujian
 python -m pytest
 ```
 
-Semua perintah dijalankan dari **root proyek**.
+### Untuk fitur eksploratif (opsional)
+
+```bash
+# Hybrid (dense): pasang embedding dan bangun indeks dense sekali
+pip install sentence-transformers
+python -m src.hybrid_eval      # mengunduh model E5 (~0,5 GB) dan membangun indeks dense
+
+# Tanya generatif: pasang Ollama, lalu unduh model
+ollama pull qwen2.5:3b
+```
+
+Jika indeks dense atau Ollama tidak tersedia, aplikasi tetap berjalan. Mode hybrid jatuh ke TF-IDF, dan Tanya generatif jatuh ke ekstraktif, dengan catatan yang ditampilkan di halaman.
+
+---
 
 ## Alur Sistem
 
-1. **Preprocessing**: bersihkan noise portal berita (boilerplate Tempo, dateline Kompas, "Simak video" Detik, URL) → case folding → tokenizing → stopword removal → stemming (Sastrawi).
-2. **Pembobotan TF-IDF**: `TF = 1 + log10(f)`, `IDF = log10(N/df) + 1`, vektor dokumen dinormalisasi L2. Judul dihitung dua kali agar lebih berpengaruh.
-3. **Pencarian**: query diproses dengan pipeline yang sama, lalu skor cosine dihitung lewat inverted index dan diurutkan.
-4. **Tampilan**: 10 hasil teratas dengan skor, cuplikan, dan tag; tersedia juga endpoint JSON `/api/search?q=...`.
+1. **Preprocessing**: pembersihan noise portal berita (boilerplate Tempo, dateline Kompas, "Simak video" Detik, URL), case folding, tokenizing, stopword, stemming Sastrawi.
+2. **TF-IDF**: `TF = 1 + log10(f)`, `IDF = log10(N/df) + 1`, vektor dinormalisasi L2. Judul dihitung dua kali agar lebih berpengaruh.
+3. **Pencarian**: query diproses dengan pipeline yang sama, skor cosine dihitung lewat inverted index.
+4. **Tanya Berita**: 5 artikel teratas dinilai kecukupan buktinya. Jika cukup, kalimat bukti diambil dari 3 artikel teratas dengan kutipan. Jika tidak cukup, sistem menolak.
+
+---
+
+## Hasil Ringkas
+
+### Tahap 5: Evaluasi Retrieval (40 query terkunci)
+
+| Perbandingan | Hasil | Status |
+|---|---|---|
+| P1: model penuh (E3) vs baseline mentah | MAP 0,970 vs 0,979 | Tidak terpenuhi (kenaikan 10% tidak tercapai) |
+| P2: TF-IDF vs BM25 | 0,969 vs 0,965 | Tidak ada perbedaan yang terbukti |
+| RQ3: stemming pada nama diri | Nama yang berubah turun rata-rata 0,135 | Terjawab (kelompok kecil) |
+
+**Temuan utama:** 27 dari 37 query sudah sempurna, sehingga evaluasi terlalu mudah untuk membedakan metode. Hasil ini bukan bukti bahwa praproses tidak berguna.
+
+### Tahap 7: RAG Ekstraktif dengan Gerbang Bukti
+
+| Hipotesis | Hasil | Status |
+|---|---|---|
+| H1 penolakan keliru | 0 dari 37 (batas maksimum 3) | Terpenuhi |
+| H2 penolakan benar | 14 dari 15 (batas minimum 9) | Terpenuhi |
+| H3 kutipan valid | 100% | Terpenuhi |
+| H4 kalimat bukti menjawab | 14 dari 20 bernilai 2 (batas 14), satu penilai | Terpenuhi tipis |
+| H7 klaim didukung konteks | Tidak dievaluasi | Dilewati |
+
+### Tahap Lanjutan: Dense, Hybrid, dan RAG Generatif
+
+| Hipotesis / pertanyaan | Hasil | Status |
+|---|---|---|
+| H5 hybrid tidak lebih buruk dari TF-IDF | Selisih −0,009; batas bawah −0,028 (batas −0,02) | Tidak terpenuhi |
+| RQ7 dense saja vs TF-IDF | −0,142 | Dense kalah pada query berbasis kata |
+| RQ8 query parafrase (15 query) | AP hybrid 0,856 vs TF-IDF 0,707 | Eksploratif, belum diuji signifikansi |
+| H6 kutipan valid (RAG generatif) | 14 dari 16 jawaban | Tidak terpenuhi |
+| H8 penolakan benar | 3 dari 3 pertanyaan luar korpus | Terpenuhi |
+
+> **Catatan membaca hasil:** pada query berbasis kata, TF-IDF sedikit lebih kuat. Pada query parafrase, hybrid lebih kuat. Keduanya dilaporkan bersama, dan tidak ada yang menjadi klaim kemenangan.
+
+---
+
+## ⚠️ Keterbatasan
+
+- Subset 500 artikel dari 80.472 artikel, diambil dari urutan file (bukan sampel acak).
+- Kunci relevansi bersifat leksikal untuk nama diri dan topik, sehingga menguntungkan TF-IDF.
+- Satu penilai untuk seluruh penilaian manual.
+- Model generatif berukuran 3 miliar parameter, cenderung menolak terlalu sering dan kadang melewatkan kutipan.
+- Fitur dense, hybrid, dan generatif bersifat eksploratif dan tidak menggantikan mesin bawaan.
+
+---
 
 ## Progres Pengerjaan
 
-Catatan progres tiap tahap (tanggal, rincian pekerjaan, temuan, dan keterbatasan) ada di [`weekly_log.md`](weekly_log.md).
+Catatan lengkap tiap tahap (tanggal, rincian, temuan, dan keterbatasan) ada di [`weekly_log.md`](weekly_log.md).
 
 | Tahap | Kegiatan | Status |
 |-------|----------|--------|
-| 1 | Inisiasi proyek, dataset, dan EDA | Selesai |
-| 2 | Modul preprocessing teks (Sastrawi) | Selesai |
-| 3 | 40 query uji dan kunci relevansi | Selesai |
-| 4 | TF-IDF, cosine similarity, dan ranking | Selesai |
-| 5 | Eksperimen | Selesai |
-| 6 | Analisis kegagalan dan ekspor indeks/model | Selesai |
-| 7 | RAG ekstraktif berbukti dengan gerbang kecukupan bukti (CRAG-inspired) | Sedang dikerjakan (rancangan terkunci) |
-| 8 | Aplikasi web Flask (termasuk fitur Tanya Berita) dan finalisasi repositori | Belum |
-| 9 | Laporan akhir dan demo | Belum |
+| 1 | Inisiasi proyek, dataset, dan EDA | ✅ Selesai |
+| 2 | Modul preprocessing teks (Sastrawi) | ✅ Selesai |
+| 3 | 40 query uji dan kunci relevansi | ✅ Selesai |
+| 4 | TF-IDF, cosine similarity, dan ranking | ✅ Selesai |
+| 5 | Eksperimen dan evaluasi retrieval | ✅ Selesai |
+| 6 | Analisis kegagalan dan ekspor indeks | ✅ Selesai |
+| 7 | RAG ekstraktif dengan gerbang bukti (CRAG-inspired) | ✅ Selesai (H7 tidak dievaluasi) |
+| 8 | Aplikasi web Flask, Tanya Berita, dan mode lanjutan | ✅ Selesai |
+| 9 | Dense embedding, hybrid RRF, dan RAG generatif (eksploratif) | ✅ Selesai sebagian |
+| 10 | Laporan akhir dan demo | ⏳ Belum |
 
-## Catatan Dataset
+---
 
-Sumber: `final_merge_dataset.csv` (80.472 artikel), diambil 500 baris pertama. Format kolom `Waktu` berbeda antar sumber dan belum distandarkan.
+## Dataset
+
+- **Sumber:** `final_merge_dataset.csv` (80.472 artikel), diambil 500 baris pertama.
+- **Kolom:** `Judul`, `Waktu`, `Link`, `Content`, `tag1`–`tag5`, `source`.
+- **Catatan:** format `Waktu` berbeda antar portal. Untuk tampilan, format asli dipertahankan.
